@@ -1487,3 +1487,14 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .banner.photo-hero h1{max-width:640px}
 .banner+.booking-sec{position:relative;z-index:1;margin-top:calc(var(--curve) * -1);border-radius:50% 50% 0 0/var(--curve) var(--curve) 0 0}
 @media (min-width:901px){.banner.bk-photo{background-position:right 32%;padding-bottom:calc(110px + var(--curve))}}
+
+/* ---------- one card style everywhere: white, gold pattern on hover ---------- */
+.tcard-body,.step,.parish,.help-card,.priv{position:relative;isolation:isolate;background:#fff;transition:transform .3s,box-shadow .3s,border-color .3s}
+.tcard-body::before,.step::before,.parish::before,.help-card::before,.priv::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--pat-gold),var(--grad);background-size:var(--pat-size),auto;opacity:0;transition:opacity .3s;z-index:-1;pointer-events:none}
+.tcard:hover .tcard-body::before,.step:hover::before,.parish:hover::before,.help-card:hover::before,.priv:hover::before{opacity:1}
+.tcard:hover .tcard-body,.step:hover,.help-card:hover,.priv:hover{box-shadow:var(--shadow-lg)}
+.help-card:hover,.priv:hover{transform:translateY(-4px)}
+.step:hover{border-top-color:var(--black)}
+.tcard:hover .tcard-body .ic,.step:hover .ic,.parish:hover .ic,.help-card:hover .ic,.priv:hover .ic{--ya:#fff}
+.tcard:hover .tcard-body,.tcard:hover .tcard-body p,.step:hover p,.step:hover .n,.parish:hover,.parish:hover *,.help-card:hover p,.priv:hover p{color:var(--black)}
+.priv{border-color:transparent;box-shadow:var(--shadow)}
