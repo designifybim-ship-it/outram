@@ -8,7 +8,7 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- phone chat ---------- */
-  var chat = $("#cx-chat"), status = $("#cx-status");
+  var chat = null, status = null; /* the phone on the contact page is a static picture */
   var DEMO = [
     ["me", "Hi! Do you have a mixer free on Saturday? Pouring a driveway in St. George."],
     ["them", "Morning! Yes, we have one free Saturday. What's the address?"],
@@ -36,6 +36,7 @@
     return t;
   }
   function playDemo() {
+    if (!chat) return;
     clearTimeout(demoTimer);
     chat.innerHTML = "";
     if (!chat) return;

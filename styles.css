@@ -1598,3 +1598,41 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .card:has(.best)>p{flex:1}
 .card .best{margin-top:18px}
 .card:has(.best) .more-link{margin-top:14px}
+
+/* contact: static phone, same look as the "one text away" social post */
+.cs-phone{align-self:center;width:330px;max-width:100%;border-radius:52px;background:#1c1c1e;padding:12px;box-shadow:0 34px 70px -22px rgba(0,0,0,.55),inset 0 0 0 3px #3a3a3c}
+.cs-screen{position:relative;border-radius:41px;overflow:hidden;background:radial-gradient(420px 360px at 50% 0%,#262626,#000 70%);color:#fff;display:flex;flex-direction:column;height:660px}
+.cs-screen::before{content:"";position:absolute;top:11px;left:50%;width:96px;height:28px;margin-left:-48px;background:#000;border-radius:16px;z-index:2}
+.cs-status{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 0 30px;font-size:13px;font-weight:600}
+.cs-sig{display:flex;align-items:flex-end;gap:2px}
+.cs-sig i{width:3px;background:#fff;border-radius:1px}
+.cs-sig i:nth-child(1){height:4px}.cs-sig i:nth-child(2){height:6px}.cs-sig i:nth-child(3){height:8px}.cs-sig i:nth-child(4){height:10px}
+.cs-sig b{font-size:11px;margin-left:4px}
+.cs-head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid #2a2a2a}
+.cs-back{font-size:26px;line-height:1;color:#FFC000}
+.cs-head img{width:40px;height:40px;border-radius:50%;border:2px solid #FFC000;object-fit:cover}
+.cs-head b{display:block;font-size:14.5px;color:#fff}
+.cs-head small{display:block;font-size:11.5px;color:#FFC000}
+.cs-chat{flex:1;display:flex;flex-direction:column;gap:6px;padding:10px 12px;overflow:hidden}
+.cs-day{align-self:center;font-size:10.5px;font-weight:500;color:#777;margin-bottom:2px}
+.cs-b{max-width:82%;padding:7px 11px;font-size:12.5px;line-height:1.38}
+.cs-me{align-self:flex-end;background:#151515;border:1.5px solid #3a3a3a;color:#fff;border-radius:16px 16px 5px 16px}
+.cs-them{align-self:flex-start;background:linear-gradient(180deg,#FFD24A,#FFC000);color:#151515;font-weight:500;border-radius:16px 16px 16px 5px}
+.cs-input{display:flex;align-items:center;gap:8px;padding:8px 12px 18px}
+.cs-input span{flex:1;height:36px;border-radius:18px;border:1.5px solid #333;font-size:13px;color:#666;display:flex;align-items:center;padding:0 14px}
+.cs-input i{width:36px;height:36px;border-radius:50%;background:#FFC000;display:grid;place-items:center}
+.cx-panel{align-items:center}
+@media (max-width:480px){.cs-phone{width:300px}.cs-screen{height:620px}}
+.cs-screen{height:790px}
+.cs-chat{justify-content:flex-start;gap:7px}
+@media (max-width:480px){.cs-screen{height:800px}}
+/* header shape v3: a straight diagonal cut instead of a curve */
+:root{--slant:80px}
+.banner+.section,.banner+.booking-sec{margin-top:0;border-radius:0}
+.banner{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--slant)),0 100%);padding-bottom:calc(80px + var(--slant))}
+.banner+.section,.banner+.booking-sec{margin-top:calc(var(--slant) * -1 + 1px);padding-top:calc(100px + var(--slant) - 30px)}
+.banner+.section::before,.banner+.booking-sec::before{content:none}
+@media (max-width:700px){:root{--slant:44px}}
+.banner+.section,.banner+.booking-sec{margin-top:calc(var(--slant) * -1);padding-top:calc(100px + var(--slant) - 40px);background:transparent;z-index:0}
+.banner+.booking-sec{background:var(--cream) var(--pat-light);background-size:var(--pat-size)}
+.banner{position:relative;z-index:1}
