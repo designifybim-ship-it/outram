@@ -1094,3 +1094,10 @@ button.g-tile:hover img{transform:scale(1.04)}
   .hero.photo-hero{padding:120px 0 300px}
   .banner.photo-hero{padding:120px 0 240px}
 }
+.hero.photo-hero{padding:150px 0 170px}
+.home-about{padding-top:80px}
+.popout img{height:820px}
+@media (max-width:1100px){.popout img{height:700px}}
+@media (max-width:900px){.popout img{height:560px}.home-about{padding-top:60px}}
+@media (max-width:480px){.popout img{height:500px}}
+.hero-grid.solo.left{max-width:1200px}
