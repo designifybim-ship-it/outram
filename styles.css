@@ -1297,3 +1297,49 @@ li:hover>.wa-ic .wa-h,.help-card:hover .wa-ic .wa-h{animation:waRing .8s ease-in
 }
 .vb-desc{margin:14px 0 0;color:#2a2a2a;font-size:16px;line-height:1.7;max-width:560px}
 @media (max-width:900px){.vb-desc{margin-left:auto;margin-right:auto}}
+
+/* Instagram profile look */
+.ig-card{max-width:935px;margin:0 auto;background:#fff;border:1px solid #dbdbdb;border-radius:14px;padding:34px 40px 28px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#000}
+.ig-head{display:grid;grid-template-columns:170px 1fr;gap:40px;align-items:center}
+.ig-avatar{justify-self:center;width:150px;height:150px;border-radius:50%;padding:4px;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);display:block}
+.ig-avatar img{width:100%;height:100%;border-radius:50%;border:4px solid #fff;object-fit:cover;display:block}
+.ig-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ig-user{font-size:20px;font-weight:400;margin-right:10px}
+.ig-btn{display:inline-flex;align-items:center;height:32px;padding:0 16px;border-radius:8px;background:#efefef;color:#000;font-weight:600;font-size:14px;text-decoration:none}
+.ig-btn:hover{background:#dbdbdb}
+.ig-follow{background:#0095f6;color:#fff}.ig-follow:hover{background:#1877f2}
+.ig-bio{margin-top:16px;font-size:14px;line-height:1.45}
+.ig-bio b{font-weight:600;display:block}
+.ig-cat{color:#737373;display:block}
+.ig-bio p{margin:2px 0 0}
+.ig-link{color:#00376b;font-weight:600;text-decoration:none}.ig-link:hover{text-decoration:underline}
+.ig-hls{display:flex;gap:30px;margin:34px 0 6px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
+.ig-hls::-webkit-scrollbar{display:none}
+.ig-hl{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#000;font-size:12px;font-weight:600;flex:0 0 auto}
+.ig-hl-ring{width:77px;height:77px;border-radius:50%;padding:3px;border:1px solid #dbdbdb;display:block}
+.ig-hl-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ig-tabs{border-top:1px solid #dbdbdb;margin-top:26px;display:flex;justify-content:center}
+.ig-tabs span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:14px 0;margin-top:-1px;border-top:1px solid #000}
+.ig-tabs svg{width:12px;height:12px;fill:none;stroke:#000;stroke-width:2.2}
+.ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ig-tile{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#efefef}
+.ig-tile picture,.ig-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.ig-hover{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.ig-hover svg{width:28px;height:28px;fill:#fff}
+.ig-tile:hover .ig-hover{opacity:1}
+.ig-more{display:block;text-align:center;margin-top:18px;color:#0095f6;font-weight:600;font-size:14px;text-decoration:none}
+.ig-more:hover{color:#00376b}
+@media (max-width:700px){
+  .ig-card{padding:18px 14px 18px;border-radius:12px}
+  .ig-head{grid-template-columns:86px 1fr;gap:18px;align-items:start}
+  .ig-avatar{width:86px;height:86px;padding:3px}.ig-avatar img{border-width:3px}
+  .ig-user{font-size:17px;width:100%;margin:0 0 4px}
+  .ig-btn{height:30px;padding:0 14px;font-size:13.5px}
+  .ig-bio{grid-column:1/-1;margin-top:0}
+  .ig-head .ig-info{display:contents}
+  .ig-row{grid-column:2}
+  .ig-hls{gap:16px;margin-top:22px;padding:0}
+  .ig-hl-ring{width:64px;height:64px}
+  .ig-tabs{margin-top:16px}
+  .ig-grid{gap:2px}
+}
