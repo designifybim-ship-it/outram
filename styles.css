@@ -1147,3 +1147,17 @@ button.g-tile:hover img{transform:scale(1.04)}
 .rto-quote{margin:22px 0 0;padding:14px 18px;border-left:4px solid var(--gold);background:#FFF6D6;border-radius:0 12px 12px 0}
 .rto-quote blockquote{margin:0}.rto-quote p{margin:0;font-weight:700;font-size:16px}
 .rto-quote figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+/* plain price list */
+.narrow-wrap{max-width:880px}
+#equipment h2{margin:0}
+.pl-intro{margin:8px 0 22px;color:var(--muted)}
+.price-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--black)}
+.pl-row{display:grid;grid-template-columns:1fr 110px 130px;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid #d9d3c2}
+.pl-name h3{font-size:18px;margin:0 0 4px}
+.pl-name p{margin:0;font-size:15px;color:#3a3a3a}
+.pl-model{font-weight:600;font-size:14px;color:var(--muted)}
+.pl-ask{justify-self:end;font-weight:700;font-size:15px;color:var(--black);text-decoration:underline;text-underline-offset:3px}
+.pl-ask:hover{color:#8a6a00}
+.pl-note{margin:18px 0 0;font-size:15px;color:#3a3a3a}
+@media (max-width:700px){.pl-row{grid-template-columns:1fr auto;gap:6px 14px}.pl-model{grid-row:1;grid-column:2;justify-self:end}.pl-ask{grid-column:1/-1;justify-self:start}}
