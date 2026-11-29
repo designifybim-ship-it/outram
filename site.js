@@ -644,13 +644,14 @@
   function welcome() {
     var wl = doc.createElement("div"), last = doc.activeElement;
     wl.className = "wl"; wl.setAttribute("role", "dialog"); wl.setAttribute("aria-modal", "true"); wl.setAttribute("aria-labelledby", "wl-title");
-    wl.innerHTML = '<div class="wl-card"><div class="wl-ad">' +
+    wl.innerHTML = '<div class="wl-card">' +
       '<button class="wl-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
-      '<div class="wl-copy"><img class="wl-logo" src="' + LOGO + '" width="811" height="282" alt="Outram Concrete &amp; Asphalt Solutions Inc">' +
-      '<h2 id="wl-title">Welcome to our <span class="white">new website.</span></h2>' +
-      '<p>Book a mixer online in a few quick steps, check the delivery price for your parish and see what we have for sale, all in one place.</p>' +
-      '<div class="btn-row"><a class="btn btn-black" href="/booking"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="o" x="3" y="4.5" width="18" height="16.5" rx="2"/><path class="o" d="M3 9.5h18M8 2.5v4M16 2.5v4"/><rect class="y" x="13.5" y="13" width="4" height="4" rx=".8"/></svg>Book a mixer</a><button class="btn btn-white" type="button" data-close>Look around</button></div>' +
-      '<small>Questions? Call or WhatsApp <span style="white-space:nowrap">246-822-3288</span></small></div></div></div>';
+      '<div class="wl-photo" role="presentation"></div>' +
+      '<div class="wl-body"><img class="wl-face" src="/img/founder-avatar.jpg?v=2" width="240" height="240" alt="Ijariah Outram">' +
+      '<h2 id="wl-title">Welcome to our <span style="white-space:nowrap">new website</span></h2>' +
+      '<p>Thanks for stopping by. We built this site so you can book a mixer any time of day, check the delivery price for your parish and see what we have for sale, without having to call around first.</p>' +
+      '<p>Have a look around. If you need us, we&rsquo;re only a WhatsApp away.</p>' +
+      '<div class="wl-sign"><b>Ijariah Outram</b><span>Founder, Outram</span></div></div></div>';
     doc.body.appendChild(wl);
     doc.documentElement.classList.add("wl-open");
     requestAnimationFrame(function () { requestAnimationFrame(function () { wl.classList.add("in"); }); });
@@ -671,8 +672,6 @@
     }
     doc.addEventListener("keydown", key);
     x.addEventListener("click", close);
-    wl.querySelector("[data-close]").addEventListener("click", close);
-    wl.querySelector('a[href="/booking"]').addEventListener("click", function () { store("outram-welcome-v1", "1"); });
     wl.addEventListener("click", function (e) { if (e.target === wl) close(); });
   }
 
