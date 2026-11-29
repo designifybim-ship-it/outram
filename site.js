@@ -96,7 +96,7 @@
   var cycleOffset = 0;
   var iconIO = null;
   function watchIcons(scope) {
-    var icons = $$("svg.ai", scope || doc);
+    var icons = $$("svg.ic", scope || doc);
     if (!icons.length || reduced()) return;
     if (!hasIO) return;
     if (!iconIO) {
@@ -141,11 +141,11 @@
     var host = e.target.closest ? e.target.closest(HOVER_SEL) : null;
     if (!host) return;
     if (e.relatedTarget && host.contains(e.relatedTarget)) return;
-    $$("svg.ai", host).slice(0, 4).forEach(replay);
+    $$("svg.ic", host).slice(0, 4).forEach(replay);
   });
   window.outramIcons = {
     replay: replay,
-    replayIn: function (scope) { if (scope) $$("svg.ai", scope).forEach(function (s, i) { setTimeout(function () { replay(s); }, 120 + i * 60); }); },
+    replayIn: function (scope) { if (scope) $$("svg.ic", scope).forEach(function (s, i) { setTimeout(function () { replay(s); }, 120 + i * 60); }); },
     watch: watchIcons
   };
 
@@ -400,7 +400,7 @@
         var ask = "https://wa.me/12468223288?text=" + encodeURIComponent("Hi Outram, I'm interested in the " + l.title + " you have for sale.");
         var photo = /^data:image\/(jpeg|png|webp);base64,/.test(l.photo) || /^https:\/\//.test(l.photo)
           ? '<img class="sale-img" src="' + esc(l.photo) + '" alt="' + esc(l.title) + '" loading="lazy">'
-          : '<div class="sale-img none cream"><svg class="ai xl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M9 15l-3 5.5M13.2 14l3.2 3.6"/><g class="a-churn"><g transform="rotate(-32 11 9.5)"><path class="y" d="M6.5 4.5h7.5l4.5 3v4l-4.5 3H6.5a2.5 2.5 0 0 1-2.5-2.5v-5a2.5 2.5 0 0 1 2.5-2.5z"/></g></g><g class="a-spin"><circle class="o w" cx="17.8" cy="19.1" r="2.1"/><path class="o" d="M17.8 17.6v3"/></g></svg></div>';
+          : '<div class="sale-img none cream"><svg class="ic xl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M9 15l-3 5.5M13.2 14l3.2 3.6"/><g class="a-churn"><g transform="rotate(-32 11 9.5)"><path class="y" d="M6.5 4.5h7.5l4.5 3v4l-4.5 3H6.5a2.5 2.5 0 0 1-2.5-2.5v-5a2.5 2.5 0 0 1 2.5-2.5z"/></g></g><g class="a-spin"><circle class="o w" cx="17.8" cy="19.1" r="2.1"/><path class="o" d="M17.8 17.6v3"/></g></svg></div>';
         return '<article class="sale-card">' + photo +
           '<div class="sale-body">' + (l.status === "Reserved" ? '<span class="tag black">Reserved</span>' : "") +
           "<h3>" + esc(l.title) + "</h3>" + (l.condition ? '<p class="sale-cond">' + esc(l.condition) + "</p>" : "") +
