@@ -1131,3 +1131,11 @@ button.g-tile:hover img{transform:scale(1.04)}
 .banner-pic img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 22px 44px -22px rgba(0,0,0,.45)}
 .banner.banner-photo{padding:140px 0 70px}
 @media (max-width:900px){.banner-photo .banner-grid{grid-template-columns:1fr;gap:26px}.banner.banner-photo{padding:120px 0 50px}}
+.asphalt-hero{background-position:right center}
+.asphalt-hero::before{background:linear-gradient(90deg,rgba(255,196,0,.97) 0%,rgba(255,196,0,.93) 34%,rgba(255,196,0,.6) 45%,rgba(255,196,0,0) 56%)!important}
+@media (max-width:900px){.asphalt-hero{background-size:auto 48%;background-position:72% bottom}.asphalt-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 50%,rgba(255,196,0,.4) 58%,rgba(255,196,0,0) 64%)!important}.banner.asphalt-hero{padding:110px 0 230px}}
+.asphalt-hero{background-color:#FFC400}
+.asphalt-hero::before{background:linear-gradient(90deg,rgba(255,196,0,.9) 0%,rgba(255,196,0,.6) 30%,rgba(255,196,0,0) 45%)!important}
+@media (max-width:900px){.asphalt-hero{background-size:auto 44%;background-position:78% bottom}}
+@media (max-width:1500px){.asphalt-hero::before{background:linear-gradient(90deg,rgba(255,196,0,.95) 0%,rgba(255,196,0,.85) 34%,rgba(255,196,0,.4) 46%,rgba(255,196,0,0) 56%)!important}}
+@media (max-width:900px){.banner.asphalt-hero{padding-bottom:250px}.asphalt-hero{background-size:auto 230px;background-position:82% bottom}.asphalt-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 calc(100% - 250px),rgba(255,196,0,0) calc(100% - 200px))!important}}
