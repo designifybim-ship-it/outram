@@ -1547,3 +1547,50 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .banner+.section,.banner+.booking-sec{margin-top:calc(var(--sweep) * -1);border-radius:100% 0 0 0/var(--sweep) 0 0 0}
 .banner{padding-bottom:calc(80px + var(--sweep) - var(--curve))}
 @media (max-width:700px){:root{--sweep:46px}}
+
+/* ---------- contact: phone chat + stepped message form ---------- */
+.cx-grid{align-items:start}
+.cx-panel{display:flex;flex-direction:column;gap:30px;overflow:hidden}
+.cx-copy .btn-row{margin-top:20px}
+.cx-phone{align-self:center;width:290px;max-width:100%;border-radius:44px;background:#151515;padding:11px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 0 0 2px #333;transform:rotate(-2deg)}
+.cx-screen{border-radius:34px;overflow:hidden;background:#FFFDF6 var(--pat-light);background-size:60px;display:flex;flex-direction:column;height:430px}
+.cx-top{display:flex;align-items:center;gap:10px;padding:26px 16px 12px;background:#151515;color:#fff}
+.cx-top img{width:38px;height:38px;border-radius:50%;border:2px solid #FFC000;object-fit:cover}
+.cx-top b{display:block;font-size:15px;line-height:1.2}
+.cx-top small{display:block;font-size:11.5px;color:#FFC000;font-weight:600}
+.cx-chat{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:14px 12px;justify-content:flex-end}
+.cx-b{max-width:84%;padding:9px 13px;font-size:13px;line-height:1.42;border-radius:16px;opacity:0;transform:translateY(8px) scale(.97);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);overflow-wrap:anywhere}
+.cx-b.in{opacity:1;transform:none}
+.cx-me{align-self:flex-end;background:#151515;color:#fff;border-bottom-right-radius:5px}
+.cx-them{align-self:flex-start;background:linear-gradient(180deg,#FFD24A,#FFC000);color:#151515;font-weight:500;border-bottom-left-radius:5px}
+.cx-draft{background:#fff;color:#151515;border:1.5px dashed #151515}
+.cx-typing{display:flex;gap:4px;padding:12px 14px}
+.cx-typing i{width:7px;height:7px;border-radius:50%;background:#151515;opacity:.35;animation:cxDot 1s infinite}
+.cx-typing i:nth-child(2){animation-delay:.15s}.cx-typing i:nth-child(3){animation-delay:.3s}
+@keyframes cxDot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:.9;transform:translateY(-3px)}}
+.cx-bar{display:flex;align-items:center;gap:8px;margin:0 10px 12px;padding:8px 8px 8px 16px;background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.cx-bar span{flex:1;font-size:13px;color:#999}
+.cx-bar i{width:32px;height:32px;border-radius:50%;background:linear-gradient(160deg,#FFDC5C,#FFC000 55%,#E5A200);display:flex;align-items:center;justify-content:center}
+.cx-bar .ic{width:18px;height:18px}
+.cf-progress{grid-template-columns:repeat(3,1fr)!important}
+.cf-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cf-opts .opt-in{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:2px;align-items:center}
+.cf-opts .opt-in .ic{grid-row:1/3}
+.cf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip-btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font:600 14px/1.2 inherit;font-family:inherit;color:var(--black);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.chip-btn:hover{border-color:#cfcfcf;transform:translateY(-1px)}
+.chip-btn.on{background:var(--gold);border-color:var(--gold)}
+.cf-card .bk-body{padding:34px 36px}
+@media (min-width:1100px){.cx-grid{grid-template-columns:.95fr 1.05fr}}
+@media (max-width:600px){.cf-opts{grid-template-columns:1fr}.cx-phone{transform:none}.cf-card .bk-body{padding:26px 20px}}
+@media (prefers-reduced-motion:reduce){.cx-b{transition:none}.cx-typing i{animation:none}}
+.cx-top b{color:#fff}
+.cx-panel{text-align:left}
+.map{height:520px;border-radius:20px;box-shadow:var(--shadow-lg)}
+@media (min-width:901px){.split:has(.map){grid-template-columns:.8fr 1.2fr;align-items:center}}
+@media (max-width:900px){.map{height:400px}}
+/* rent list: plain icons, no tinted boxes */
+.spot-list .n,.spot-list li:hover .n,.spot-list li.on .n{width:52px;height:52px;background:none;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;padding:0;transform:none}
+.spot-list .n .ic{width:38px;height:38px;margin:0;display:block}
+.spot-list li:hover .n .ic,.spot-list li.on .n .ic{--ya:#FFC000;transform:scale(1.08);transition:transform .25s}
+.spot-list li{align-items:start}
