@@ -1105,3 +1105,22 @@ button.g-tile:hover img{transform:scale(1.04)}
   .hero.photo-hero{background-size:auto 46%;background-position:88% calc(100% - 40px);padding:110px 0 330px}
   .hero.photo-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 52%,rgba(255,196,0,.55) 60%,rgba(255,196,0,0) 70%)!important}
 }
+/* reviews: calmer cards, no green */
+.revs{gap:22px}
+.rev,.rev.wa{border-top:0;border-radius:18px;padding:28px 26px 22px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 32px -20px rgba(0,0,0,.28);position:relative;overflow:hidden}
+.rev::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:4px;border-radius:0 4px 4px 0;background:var(--gold)}
+.rev .qm{color:var(--gold);font-size:56px;height:26px}
+.rev.big{background:var(--black);color:#fff}
+.rev.big::before{background:var(--gold)}
+.rev.big blockquote p{color:#fff}
+.rev.big figcaption{border-top-color:rgba(255,255,255,.15)}
+.rev.big figcaption span{color:#bdbdbd}
+.rev figcaption span .ai,.rev figcaption span svg{color:var(--muted);--ya:var(--gold)}
+.rev figcaption span svg *{stroke:currentColor}
+.rev-cta{border:0;background:#FFF6D6;border-radius:18px}
+.revs{align-items:stretch}
+.rev{display:flex;flex-direction:column}
+.rev figcaption{margin-top:auto;padding-top:16px}
+.rev blockquote{margin:0 0 18px}
+.rev.big figcaption b{color:#fff}
+.rev-cta .btn-row{display:flex;flex-wrap:wrap;gap:10px}
