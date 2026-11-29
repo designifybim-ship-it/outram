@@ -1080,7 +1080,7 @@ button.g-tile:hover img{transform:scale(1.04)}
 .popout picture::before{background:radial-gradient(ellipse 36% 32% at 48% 52%,rgba(0,0,0,.18),transparent 75%)}
 
 /* photo hero / banner */
-.photo-hero{background-color:#FFC000;background-image:var(--bg);background-image:image-set(var(--bgw) type("image/webp"),var(--bg) type("image/jpeg"));background-size:cover;background-position:right center}
+.photo-hero{background-color:#FFC000;background-image:var(--bg);background-image:image-set(var(--bgw) type("image/webp"),var(--bg) type("image/jpeg"));background-size:cover;background-position:var(--pos,right center)}
 .photo-hero::before{background:linear-gradient(90deg,rgba(255,196,0,.97) 0%,rgba(255,196,0,.92) 30%,rgba(255,196,0,.55) 48%,rgba(255,196,0,0) 66%)!important;opacity:1!important}
 .hero-grid.solo.left{max-width:none;text-align:left}
 .hero-grid.solo.left>div{max-width:600px}
