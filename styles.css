@@ -1295,3 +1295,5 @@ li:hover>.wa-ic .wa-h,.help-card:hover .wa-ic .wa-h{animation:waRing .8s ease-in
   .video-band .vb-text .btn-row{justify-content:center}
   .vid-wrap.vid-v{max-width:320px;border-width:4px;border-radius:18px}
 }
+.vb-desc{margin:14px 0 0;color:#2a2a2a;font-size:16px;line-height:1.7;max-width:560px}
+@media (max-width:900px){.vb-desc{margin-left:auto;margin-right:auto}}
