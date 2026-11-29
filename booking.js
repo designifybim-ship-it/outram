@@ -143,29 +143,77 @@
     if (t === "far") return { price: "$80 to $120", line: "Exact price confirmed when you book." };
     return null;
   }
+  var WIN_NAME = { m: "morning", lm: "late morning", a: "afternoon", la: "late afternoon" };
+  function nowText() {
+    var n = new Date(), h = n.getHours(), m = n.getMinutes();
+    return longDate(n) + " at " + ((h % 12) || 12) + ":" + pad(m) + (h < 12 ? " am" : " pm");
+  }
   function message() {
-    var i = svcInfo();
-    var est = estimate();
+    var i = svcInfo(), s = svc(), est = estimate(), p = val("parish");
     var L = [];
-    L.push("Hi Outram! I'd like to book: *" + (i ? i.name : "") + "*");
-    L.push("Ref: " + state.ref);
+    function head(t) { L.push(""); L.push("*" + t + "*"); }
+    function row(k, v) { if (v) L.push(k + ": " + v); }
+
+    L.push("Hi Outram! I'd like to make a booking request through your website.");
     L.push("");
-    if (details()) L.push("Details: " + details());
-    if (whenText()) L.push(whenLabel() + ": " + whenText());
-    if (siteText()) L.push("Site: " + siteText());
-    if (est) L.push("Delivery estimate: " + est.price);
-    if (val("access")) L.push("Access: " + val("access"));
-    if (isOn("clear")) L.push("Mixer spot is clear for the haulers.");
-    if (val("notes")) L.push("Notes: " + val("notes"));
+    L.push("*Booking request " + state.ref + "*");
+    L.push("Sent: " + nowText());
+
+    head("Service");
+    L.push(i ? i.name : "");
+
+    head("Details");
+    if (s === "rental" || s === "rto" || s === "buy") row(s === "buy" ? "Mixers to buy" : "Mixers", String(state.count));
+    if (s === "rental") row("Rental length", radio("dur"));
+    if (s === "rental" || s === "rto" || s === "buy") row("What I'm building", checks("build").join(", "));
+    if (s === "service" || s === "repair" || s === "emergency") row("Mixer", radio("whose"));
+    if (s === "repair" || s === "emergency") row("Problem", checks("issue").join(", "));
+    if (s === "asphalt") row("What needs fixing", checks("asph").join(", "));
+
+    head(svc() === "emergency" ? "When" : whenLabel());
+    if (asapOn()) {
+      L.push("As soon as possible. The mixer stopped on the job, please call me back right away.");
+    } else {
+      if (state.date) {
+        var d = fromKey(state.date);
+        row("Date", longDate(d) + (holidayName(d) ? " (" + holidayName(d) + ")" : ""));
+      }
+      var wk = radio("win"), w = WINDOWS[wk];
+      if (w) row("Time window", w.label + " (" + WIN_NAME[wk] + ")");
+      if (!state.date && !w) L.push("Flexible, please suggest a time.");
+    }
+
+    head("Site");
+    row("Parish", p);
+    row("Address or landmark", val("addr"));
+    row("Access notes", val("access"));
+    if (isOn("clear")) row("Mixer spot", "Clear, and your haulers can reach it");
+    if (est) {
+      var t = TIER[p];
+      row("Delivery estimate", t === "80" ? "$80 (standard delivery to " + p + ")"
+        : t === "parts" ? "$80 to $120, depending on the exact area"
+        : "$80 to $120, to be confirmed");
+    }
+
+    if (val("notes")) { head("Notes"); L.push(val("notes")); }
+
+    head("My details");
+    row("Name", val("name"));
+    row("Phone / WhatsApp", val("phone"));
+    row("Email", val("email"));
+    row("Best way to reach me", radio("pref"));
+
+    head("Next steps");
+    if (s === "asphalt") L.push("Please add me to the asphalt waitlist and let me know when you can come and take a look.");
+    else if (s === "buy") L.push("Please send me current prices and availability.");
+    else if (s === "rto") L.push("Please walk me through the payments and terms.");
+    else if (s === "emergency") L.push("Please call me back as soon as you can.");
+    else if (s === "service" || s === "repair") L.push("Please confirm the cost and when you can come out.");
+    else L.push("Please confirm the rate, availability and delivery cost before anything is final.");
     L.push("");
-    if (val("name")) L.push("Name: " + val("name"));
-    if (val("phone")) L.push("Phone: " + val("phone"));
-    if (val("email")) L.push("Email: " + val("email"));
-    if (radio("pref")) L.push("Best way to reach me: " + radio("pref"));
-    L.push("");
-    L.push("Please confirm the rate and availability. Thanks!");
-    /* collapse accidental double blank lines */
-    return L.join("\n").replace(/\n{3,}/g, "\n\n");
+    L.push("Thank you!");
+    /* drop empty section headings and collapse blank lines */
+    return L.join("\n").replace(/\n\*[^*\n]+\*\n(?=\n|$)/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
   function waUrl() { return "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(message()); }
   function mailUrl() {
