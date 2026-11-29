@@ -1003,3 +1003,22 @@ button.g-tile:hover img{transform:scale(1.04)}
 .head-actions .btn-white:hover .ai{color:#fff}
 .site-header.stuck .btn-book:hover{background:var(--black);border-color:var(--black);color:#fff}
 @media (prefers-reduced-motion:reduce){.nav-pill,.head-actions .btn,.head-actions .btn::before{transition:none}}
+
+/* More dropdown: unfold + staggered links */
+.dropdown a{position:relative;transition:background-color .2s,padding .25s ease,color .2s}
+.dropdown a::before{content:"";position:absolute;left:0;top:50%;width:4px;height:0;border-radius:4px;background:var(--gold);transform:translateY(-50%);transition:height .25s ease}
+.dropdown a:hover,.dropdown a:focus-visible{padding-left:22px;background:#FFF6D6}
+.dropdown a:hover::before,.dropdown a:focus-visible::before,.dropdown a[aria-current="page"]::before{height:60%}
+@media (min-width:901px){
+  .dropdown{transform-origin:50% 0;opacity:0;transform:translateX(-50%) translateY(-10px) scale(.92,.7);transition:opacity .2s ease,transform .32s cubic-bezier(.34,1.45,.5,1)}
+  .dropdown.open{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  .dropdown::after{content:"";position:absolute;top:-9px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--gold);transform:rotate(45deg);border-radius:3px;z-index:-1}
+  .dropdown a{opacity:0;transform:translateY(-6px);transition:opacity .25s ease,transform .3s ease,background-color .2s,padding .25s ease}
+  .dropdown.open a{opacity:1;transform:none}
+  .dropdown.open a:nth-child(1){transition-delay:.04s,.04s,0s,0s}.dropdown.open a:nth-child(2){transition-delay:.08s,.08s,0s,0s}.dropdown.open a:nth-child(3){transition-delay:.12s,.12s,0s,0s}.dropdown.open a:nth-child(4){transition-delay:.16s,.16s,0s,0s}.dropdown.open a:nth-child(5){transition-delay:.2s,.2s,0s,0s}.dropdown.open a:nth-child(6){transition-delay:.24s,.24s,0s,0s}.dropdown.open a:nth-child(7){transition-delay:.28s,.28s,0s,0s}
+}
+@media (max-width:900px){
+  .dropdown{opacity:0;transform:translateY(-6px);transition:opacity .25s ease,transform .25s ease}
+  .dropdown.open{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.dropdown,.dropdown a{transition:none!important}}

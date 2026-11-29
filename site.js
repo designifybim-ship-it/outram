@@ -55,7 +55,15 @@
   function setMore(open) {
     if (!moreBtn || !moreMenu) return;
     moreBtn.setAttribute("aria-expanded", String(open));
-    moreMenu.hidden = !open;
+    clearTimeout(moreMenu._t);
+    if (open) {
+      moreMenu.hidden = false;
+      moreMenu.getBoundingClientRect();
+      moreMenu.classList.add("open");
+    } else {
+      moreMenu.classList.remove("open");
+      moreMenu._t = setTimeout(function () { if (!moreMenu.classList.contains("open")) moreMenu.hidden = true; }, 260);
+    }
   }
   if (moreBtn && moreMenu) {
     moreBtn.addEventListener("click", function (e) {
@@ -63,7 +71,7 @@
       setMore(moreBtn.getAttribute("aria-expanded") !== "true");
     });
     doc.addEventListener("click", function (e) {
-      if (!moreMenu.hidden && !moreMenu.contains(e.target) && e.target !== moreBtn) setMore(false);
+      if (moreMenu.classList.contains("open") && !moreMenu.contains(e.target) && !moreBtn.contains(e.target)) setMore(false);
     });
   }
   doc.addEventListener("keydown", function (e) {
