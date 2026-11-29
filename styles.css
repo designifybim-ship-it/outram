@@ -1040,3 +1040,21 @@ button.g-tile:hover img{transform:scale(1.04)}
 .part-more{background:var(--black);color:#fff;justify-content:center}.part-more .part-body{justify-content:center;gap:12px;padding:28px}.part-more h3{color:#FFC000;font-size:22px}.part-more p{color:#ddd}.part-more .btn{background:#FFC000;border-color:#FFC000;color:var(--black);align-self:flex-start}
 .part-more .btn{white-space:normal;max-width:100%}
 @media (max-width:700px){.part-body .more-link{font-size:13px}.part-more .part-body{padding:16px}.part-more h3{font-size:18px}.part-more .btn{align-self:stretch;padding:10px 12px;font-size:14px;min-height:42px}}
+
+/* simple photo frames */
+.photo{border-radius:18px!important;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}
+/* pop-out cutout */
+.popout{position:relative;margin:0;min-height:560px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px}
+.popout-bg{position:absolute;left:6%;right:6%;bottom:40px;height:68%;border-radius:28px;background:linear-gradient(160deg,#FFDC5C 0%,#FFC000 55%,#E5A200 100%);overflow:hidden}
+.popout-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.35),transparent 55%)}
+.popout-floor{position:absolute;left:50%;bottom:26px;width:62%;height:34px;margin-left:-31%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.42) 0%,rgba(0,0,0,.18) 45%,transparent 72%);filter:blur(2px);z-index:1}
+.popout picture{position:relative;z-index:2;display:block;line-height:0}
+.popout img{display:block;height:600px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(-18px 10px 0 rgba(21,21,21,.16)) drop-shadow(0 22px 26px rgba(0,0,0,.28))}
+@media (max-width:900px){.popout{min-height:0}.popout img{height:460px}.popout-bg{left:12%;right:12%}}
+.popout-bg{background:linear-gradient(160deg,#3a3a3a 0%,#1d1d1d 55%,#0e0e0e 100%);bottom:80px;height:64%}
+.popout-bg::after{background:radial-gradient(circle at 78% 18%,rgba(255,192,0,.28),transparent 55%)}
+.popout-bg::before{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#FFDC5C,#FFC000 55%,#E5A200)}
+.popout{padding-bottom:30px}
+.popout-floor{bottom:22px;width:56%;margin-left:-28%;height:38px}
+.popout img{filter:drop-shadow(-16px 8px 0 rgba(21,21,21,.12)) drop-shadow(0 20px 22px rgba(0,0,0,.3))}
+@media (max-width:900px){.popout img{height:440px}.popout-bg{bottom:70px}}
