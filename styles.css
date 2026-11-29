@@ -1022,3 +1022,7 @@ button.g-tile:hover img{transform:scale(1.04)}
   .dropdown.open{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){.dropdown,.dropdown a{transition:none!important}}
+
+/* calmer: no floating artwork */
+.hero-art .art,.float-card,.t-float,.banner-art{animation:none!important}
+.vplay::before{animation:none!important;opacity:0}
