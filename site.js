@@ -488,14 +488,14 @@
           var a = posts.filter(function (x) { return x.id === postId; })[0];
           jList.hidden = true;
           if (!a) {
-            jPost.innerHTML = '<a class="more-link back" href="journal.html">&lsaquo; All stories</a><h1>That story isn’t available</h1><p>It may have been taken down or moved. Have a look at the other stories instead.</p>';
+            jPost.innerHTML = '<a class="more-link back" href="/journal">&lsaquo; All stories</a><h1>That story isn’t available</h1><p>It may have been taken down or moved. Have a look at the other stories instead.</p>';
             jPost.hidden = false;
             return;
           }
           doc.title = a.title + " | Outram journey";
           var share = "https://wa.me/?text=" + encodeURIComponent(a.title + " " + location.href);
           var i = posts.indexOf(a), next = posts[i + 1];
-          jPost.innerHTML = '<a class="more-link back" href="journal.html">&lsaquo; All stories</a>' +
+          jPost.innerHTML = '<a class="more-link back" href="/journal">&lsaquo; All stories</a>' +
             '<p class="post-date">' + jDate(a.date) + (a.date ? " · " : "") + readMins(a.body) + "</p>" +
             "<h1>" + jesc(a.title) + "</h1>" +
             (a.summary ? '<p class="story-sum">' + jesc(a.summary) + "</p>" : "") +
@@ -503,14 +503,14 @@
             (okImg(a.cover) ? '<img class="story-cover" src="' + jesc(a.cover) + '" alt="">' : "") +
             '<div class="prose">' + prose(a.body) + "</div>" +
             '<div class="story-foot"><a class="btn btn-black" href="' + share + '" target="_blank" rel="noopener">Share on WhatsApp</a>' +
-            (next ? '<a class="more-link" href="journal.html?post=' + encodeURIComponent(next.id) + '">Next story: ' + jesc(next.title) + " &rsaquo;</a>"
-                  : '<a class="more-link" href="journal.html">All stories &rsaquo;</a>') + "</div>";
+            (next ? '<a class="more-link" href="/journal?post=' + encodeURIComponent(next.id) + '">Next story: ' + jesc(next.title) + " &rsaquo;</a>"
+                  : '<a class="more-link" href="/journal">All stories &rsaquo;</a>') + "</div>";
           jPost.hidden = false;
           return;
         }
         if (!posts.length) return showEmpty();
         jList.innerHTML = posts.map(function (a, k) {
-          var href = "journal.html?post=" + encodeURIComponent(a.id);
+          var href = "/journal?post=" + encodeURIComponent(a.id);
           var img = okImg(a.cover);
           return '<article class="post' + (img ? "" : " nocover") + (k === 0 ? " first" : "") + '">' +
             (img ? '<a class="post-cover" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + jesc(a.cover) + '" alt="" loading="lazy"></a>' : "") +
@@ -520,7 +520,7 @@
             '<a class="more-link" href="' + href + '">Read the story &rsaquo;</a></div></article>';
         }).join("");
       }).catch(function () {
-        if (postId) { jList.hidden = true; jPost.hidden = false; jPost.innerHTML = '<a class="more-link back" href="journal.html">&lsaquo; All stories</a><h1>Couldn’t load this story</h1><p>Check your connection and refresh the page.</p>'; return; }
+        if (postId) { jList.hidden = true; jPost.hidden = false; jPost.innerHTML = '<a class="more-link back" href="/journal">&lsaquo; All stories</a><h1>Couldn’t load this story</h1><p>Check your connection and refresh the page.</p>'; return; }
         showEmpty("Couldn’t load the stories right now. Check your connection and refresh the page.");
       });
     }
