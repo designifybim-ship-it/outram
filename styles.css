@@ -982,3 +982,18 @@ button.g-tile:hover img{transform:scale(1.04)}
 .ph-loc{gap:8px}.ph-loc svg{width:22px;height:22px}
 .ig-embed{display:flex;justify-content:center}
 .ig-embed .instagram-media{margin:0 auto!important;max-width:540px!important;width:100%!important;background:transparent;border:0;box-shadow:none}
+/* header hover (smooth underline + calmer buttons) */
+@media (min-width:901px){
+  .site-header .nav-link{position:relative;border-bottom-color:transparent!important;color:var(--black);transition:color .2s}
+  .site-header .nav-link::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:var(--black);transform:scaleX(0);transform-origin:center;transition:transform .25s ease}
+  .site-header .nav-link:hover,.site-header .nav-link:focus-visible{color:var(--black)}
+  .site-header .nav-link:hover::after,.site-header .nav-link:focus-visible::after{transform:scaleX(1)}
+  .site-header .nav-link[aria-current="page"]::after,.site-header .nav-link.active::after{transform:scaleX(1)}
+  .site-header .more-btn::after{right:28px}
+}
+.head-actions .btn{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s}
+.head-actions .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.head-actions .btn-black:hover{background:#2a2a2a;border-color:#2a2a2a;color:#fff}
+.head-actions .btn-white:hover{background:var(--black);border-color:var(--black);color:#fff}
+.head-actions .btn-white:hover .ai{color:#fff}
+.site-header.stuck .btn-book:hover{background:var(--black);border-color:var(--black);color:#fff}
