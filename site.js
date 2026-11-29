@@ -147,7 +147,7 @@
     revealEls.forEach(function (el) {
       var sibs = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) { return c.classList.contains("reveal"); }) : [el];
       var idx = Math.min(sibs.indexOf(el), 5);
-      if (idx > 0) el.style.setProperty("--rd", (idx * 90) + "ms");
+      if (idx > 0) el.style.setProperty("--rd", (Math.min(idx, 4) * 60) + "ms");
     });
     var showAll = function () { revealEls.forEach(function (el) { el.classList.add("in"); }); };
     if (!hasIO || reduced()) {
