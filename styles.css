@@ -1636,3 +1636,14 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .banner+.section,.banner+.booking-sec{margin-top:calc(var(--slant) * -1);padding-top:calc(100px + var(--slant) - 40px);background:transparent;z-index:0}
 .banner+.booking-sec{background:var(--cream) var(--pat-light);background-size:var(--pat-size)}
 .banner{position:relative;z-index:1}
+
+/* site header: a floating rounded bar once you scroll */
+@keyframes hdrIn{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+.site-header.stuck{top:12px;left:16px;right:16px;margin:0 auto;max-width:1300px;height:70px;border-radius:999px;background:#fff;box-shadow:0 16px 40px -18px rgba(0,0,0,.38),0 0 0 1px rgba(17,17,17,.06);animation:hdrIn .45s cubic-bezier(.2,.8,.2,1)}
+.site-header.stuck::after{content:"";position:absolute;left:34px;right:34px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#FFC000 20%,#FFC000 80%,transparent);opacity:.9;pointer-events:none}
+.site-header.stuck .wrap{max-width:none;padding:0 12px 0 28px}
+.site-header.stuck .btn{min-height:46px;border-radius:999px}
+@media (max-width:900px){.site-header.stuck{top:8px;left:10px;right:10px;height:62px;border-radius:22px}.site-header.stuck .wrap{padding:0 10px 0 18px}.site-header.stuck::after{left:22px;right:22px}}
+.site-header.menu-on.stuck{top:0;left:0;right:0;max-width:none;border-radius:0;animation:none}
+.site-header.menu-on.stuck::after{display:none}
+@media (prefers-reduced-motion:reduce){.site-header.stuck{animation:none}}
