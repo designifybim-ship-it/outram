@@ -1463,3 +1463,5 @@ html.wl-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.ck,.wl,.wl-card{transition:none}}
 .ml .ic{--ya:#FFC000}
+.lead+.foot-row,p+.foot-row{margin-top:30px}
+.foot-row{gap:22px 40px}
