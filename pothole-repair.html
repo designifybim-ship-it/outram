@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=964f7389">
+<link rel="stylesheet" href="styles.css?v=a7c2e510">
 <script>document.documentElement.className+=" js";</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Outram Concrete & Asphalt Solutions Inc", "alternateName": "Outram Mixer Rentals", "slogan": "We bring the mixer. You build the dream.", "founder": {"@type": "Person", "name": "Ijariah Outram"}, "description": "Outram Concrete & Asphalt Solutions Inc is a Barbados-based construction equipment company specialising in equipment sales, rentals, repairs and flexible rent-to-own opportunities.", "image": "founder.jpg", "logo": "logo.png", "telephone": "+1-246-822-3288", "email": "outrammixers@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Byde Mill", "addressLocality": "St. George", "addressCountry": "BB"}, "openingHours": "Mo-Sa 09:00-17:00", "areaServed": {"@type": "Country", "name": "Barbados"}, "sameAs": ["https://www.instagram.com/outramconcreteandasphalt/", "https://www.facebook.com/p/Outram-Mixer-RentalsOutram-Mixer-Rentals-61550257255957/"]}</script>
 </head>
@@ -44,7 +44,7 @@
     <div>
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Asphalt</span></nav>
       <h1>Asphalt <span class="white">repairs</span></h1>
-      <p>Coming soon. Outram is expanding into asphalt maintenance across Barbados, because road maintenance is about safety, protecting livelihoods and improving everyday life.</p>
+      <p>Coming soon. Outram is expanding into asphalt maintenance across Barbados, because road maintenance is about safety, protecting livelihoods and improving everyday life. <a href="#report" style="color:inherit;font-weight:700">Report a pothole</a>.</p>
     </div>
     
   </div>
@@ -70,6 +70,43 @@
   </div>
 </section>
 
+<section class="section cream" id="report">
+  <div class="wrap panel-grid">
+    <div class="reveal">
+      <span class="eyebrow">Report a pothole</span>
+      <h2>Seen a bad pothole?</h2>
+      <p class="lead">Tell us where it is. Every report helps us plan where to start once asphalt repairs launch, and it's quick to do from your phone.</p>
+      <ul class="iconlist"><li><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><g class="a-hop"><path class="o" d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle class="y" cx="12" cy="10" r="2.8"/></g></svg><div><b>Add the location</b><p>Type the road or a landmark, or tap "Use my location" while you're standing near it (only when it's safe to stop).</p></div></li><li><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><circle class="yd a-d1" cx="8" cy="12" r="1.2"/><circle class="yd a-d2" cx="12" cy="12" r="1.2"/><circle class="yd a-d3" cx="16" cy="12" r="1.2"/></svg><div><b>Attach a photo</b><p>WhatsApp opens with your report written out. Add a photo in the chat so we can see how big it is.</p></div></li><li><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><g class="a-ring"><path class="o" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></g><path class="ys a-wave" d="M14.5 2.5a7 7 0 0 1 7 7M14.5 6a3.5 3.5 0 0 1 3.5 3.5"/></svg><div><b>We'll keep you posted</b><p>Leave your number and we'll let you know when asphalt repairs start in your area.</p></div></li></ul>
+      <p class="note" style="margin-top:18px">Please never stop in traffic to take a photo. Only report a pothole when you're safely parked or walking.</p>
+    </div>
+    <div class="reveal"><div class="form-card">
+      <h2>Pothole report</h2>
+      <form class="pothole-form" action="#" novalidate>
+        <div class="form-grid">
+          <div class="field full"><label for="ph-where">Road or landmark</label><input id="ph-where" name="where" placeholder="e.g. Highway 3, near the bus stop by the church"></div>
+          <div class="field"><label for="ph-parish">Parish</label><select id="ph-parish" name="parish"><option value="">Choose a parish</option><option>Christ Church</option><option>St. Andrew</option><option>St. George</option><option>St. James</option><option>St. John</option><option>St. Joseph</option><option>St. Lucy</option><option>St. Michael</option><option>St. Peter</option><option>St. Philip</option><option>St. Thomas</option></select></div>
+          <div class="field"><label for="ph-size">How big is it?</label><select id="ph-size" name="size"><option value="">Choose one</option><option>Small (about a shoe)</option><option>Medium (about a car tyre)</option><option>Large (wider than a car tyre)</option><option>Several potholes</option><option>Not sure</option></select></div>
+          <div class="field full"><button type="button" class="btn btn-outline btn-block ph-loc"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><g class="a-hop"><path class="o" d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle class="y" cx="12" cy="10" r="2.8"/></g></svg>Use my location</button><p class="form-note ph-loc-note" aria-live="polite" style="margin-top:6px"></p></div>
+          <div class="field"><label for="ph-name">Your name (optional)</label><input id="ph-name" name="name" autocomplete="name"></div>
+          <div class="field"><label for="ph-phone">Phone (optional)</label><input id="ph-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+          <div class="field full"><label for="ph-notes">Anything else? (optional)</label><textarea id="ph-notes" name="notes" rows="3" placeholder="e.g. deep, fills with water when it rains"></textarea></div>
+          <div class="full"><a class="btn btn-black btn-block ph-send" href="https://wa.me/12468223288" target="_blank" rel="noopener"><svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><circle class="yd a-d1" cx="8" cy="12" r="1.2"/><circle class="yd a-d2" cx="12" cy="12" r="1.2"/><circle class="yd a-d3" cx="16" cy="12" r="1.2"/></svg>Send report on WhatsApp</a></div>
+        </div>
+        <p class="form-note">Opens WhatsApp with your report written out. You can attach a photo of the pothole in the chat before you send it.</p>
+      </form>
+    </div></div>
+  </div>
+</section>
+<script>
+(function(){var f=document.querySelector('.pothole-form');if(!f)return;var link=f.querySelector('.ph-send'),note=f.querySelector('.ph-loc-note'),map='';
+function v(n){var e=f.elements[n];return e&&e.value?String(e.value).trim():''}
+function build(){var p=['Hi Outram, I\'d like to report a pothole.'];if(v('where'))p.push('Where: '+v('where')+(v('parish')?', '+v('parish'):'')+'.');else if(v('parish'))p.push('Parish: '+v('parish')+'.');if(map)p.push('Map: '+map);if(v('size'))p.push('Size: '+v('size')+'.');if(v('notes'))p.push('Details: '+v('notes'));var who=[v('name'),v('phone')].filter(Boolean).join(', ');if(who)p.push('From: '+who+'.');p.push('(Photo attached if I have one.)');return 'https://wa.me/12468223288?text='+encodeURIComponent(p.join('\n'))}
+function up(){link.href=build()}
+f.addEventListener('input',up);f.addEventListener('change',up);
+f.querySelector('.ph-loc').addEventListener('click',function(){if(!navigator.geolocation){note.textContent='Location isn\'t available on this device. Type the road or a landmark instead.';return}note.textContent='Finding your location...';navigator.geolocation.getCurrentPosition(function(pos){var la=pos.coords.latitude.toFixed(5),lo=pos.coords.longitude.toFixed(5);map='https://maps.google.com/?q='+la+','+lo;note.textContent='Location added ('+la+', '+lo+').';up()},function(){note.textContent='We couldn\'t get your location. Type the road or a landmark instead.'},{enableHighAccuracy:true,timeout:15000})});
+link.addEventListener('click',function(e){if(!v('where')&&!map){e.preventDefault();note.textContent='Please add the road or a landmark, or use your location.';f.elements.where.focus();return}up()});
+up()})();
+</script>
 <section class="section">
   <div class="wrap center-block reveal">
     <svg class="ai xl" viewBox="0 0 24 24" aria-hidden="true"><g class="a-wobble"><path class="o" d="M10 3h4l5 16H5z"/><path class="y" d="M8.3 9h7.4l1 3.3H7.3z"/></g><rect class="o" x="2.5" y="19" width="19" height="2.4" rx="1"/></svg>
@@ -105,7 +142,7 @@
       <div>
         <h3>Useful links</h3>
         <ul class="ft-links">
-          <li><a href="about.html">About us</a></li><li><a href="journal.html">The journey</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="reviews.html">Reviews</a></li><li><a href="faq.html">FAQ</a></li><li><a href="policies.html">Policies &amp; payment</a></li><li><a href="contact.html">Contact</a></li>
+          <li><a href="about.html">About us</a></li><li><a href="journal.html">The journey</a></li><li><a href="areas.html">Areas we deliver</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="reviews.html">Reviews</a></li><li><a href="faq.html">FAQ</a></li><li><a href="policies.html">Policies &amp; payment</a></li><li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
       <div>

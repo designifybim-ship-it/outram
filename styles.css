@@ -970,3 +970,15 @@ button.g-tile:hover img{transform:scale(1.04)}
   .post,.post.first{grid-template-columns:1fr;gap:20px;padding:34px 0}
   .prose p{font-size:17px}
 }
+
+/* areas + pothole + instagram */
+.area-links{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.area-links a{display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;box-shadow:var(--shadow);font-weight:600;text-decoration:none;color:var(--black)}
+.area-links a:hover{background:var(--gold,#FFC000)}
+.area-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.area-card{display:flex;flex-direction:column;gap:4px;padding:22px 24px;border-radius:18px;background:#fff;box-shadow:var(--shadow);text-decoration:none;color:var(--black);border-left:6px solid #FFC000;transition:transform .2s,box-shadow .2s}
+.area-card b{font-size:20px}.area-card span{color:var(--muted)}
+.area-card:hover{transform:translateY(-3px)}
+.ph-loc{gap:8px}.ph-loc svg{width:22px;height:22px}
+.ig-embed{display:flex;justify-content:center}
+.ig-embed .instagram-media{margin:0 auto!important;max-width:540px!important;width:100%!important;background:transparent;border:0;box-shadow:none}
