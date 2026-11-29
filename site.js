@@ -583,3 +583,97 @@
   window.addEventListener("load", reset);
   reset();
 })();
+
+/* ---------- Mailing list, welcome message and cookie notice ---------- */
+(function () {
+  "use strict";
+  var doc = document;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return v; } catch (e) { return null; } }
+  var canStore = (function () { try { localStorage.setItem("outram-t", "1"); localStorage.removeItem("outram-t"); return true; } catch (e) { return false; } })();
+  var EMAIL = "outrammixers@gmail.com";
+
+  /* mailing list */
+  Array.prototype.forEach.call(doc.querySelectorAll(".ml-form"), function (form) {
+    var input = form.querySelector("input[type=email]"), msg = form.querySelector(".ml-msg"), btn = form.querySelector("button");
+    var base = msg ? msg.innerHTML : "";
+    function say(t, cls) { if (!msg) return; msg.className = "ml-msg" + (cls ? " " + cls : ""); msg.textContent = t; }
+    function mailto(email) {
+      window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Add me to the Outram mailing list") +
+        "&body=" + encodeURIComponent("Hi Outram,\n\nPlease add " + email + " to your mailing list.\n\nThanks!");
+      say("Your email app should open with a short note to us. Just tap send and you're on the list.", "ok");
+    }
+    input.addEventListener("input", function () { input.classList.remove("bad"); if (msg && msg.classList.contains("err")) { msg.className = "ml-msg"; msg.innerHTML = base; } });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = String(input.value || "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || email.length > 120) { input.classList.add("bad"); say("Please enter a valid email address.", "err"); input.focus(); return; }
+      var C = window.OUTRAM_FIREBASE || {};
+      if (!C.apiKey || !C.projectId || String(C.apiKey).indexOf("PASTE") === 0 || !window.fetch) { mailto(email); return; }
+      btn.disabled = true; say("Adding you…");
+      var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(C.projectId) + "/databases/(default)/documents/subscribers?key=" + encodeURIComponent(C.apiKey);
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: {
+        email: { stringValue: email.toLowerCase() }, source: { stringValue: (location.pathname || "/").slice(0, 80) }, created: { stringValue: new Date().toISOString() }
+      } }) }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        form.reset(); store("outram-ml", "1");
+        say("You're on the list. Thanks for joining!", "ok");
+      }).catch(function () { mailto(email); }).then(function () { btn.disabled = false; });
+    });
+  });
+
+  if (!canStore) return;
+  var path = location.pathname.replace(/\.html$/, "");
+  var LOGO = "/logo-black.png";
+
+  /* cookie notice */
+  function cookies() {
+    if (store("outram-cookies-v1")) return;
+    var ck = doc.createElement("div");
+    ck.className = "ck"; ck.setAttribute("role", "region"); ck.setAttribute("aria-label", "Cookie notice");
+    ck.innerHTML = '<b>Cookies and storage</b><p>We only use what the site needs to work, like saving your booking progress. No tracking or advertising cookies.</p>' +
+      '<div class="ck-acts"><button class="btn btn-black" type="button">Got it</button><a href="/policies#privacy">Read more</a></div>';
+    doc.body.appendChild(ck);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ck.classList.add("in"); }); });
+    function done() { store("outram-cookies-v1", "1"); ck.classList.remove("in"); setTimeout(function () { ck.remove(); }, 400); }
+    ck.querySelector("button").addEventListener("click", done);
+    ck.querySelector("a").addEventListener("click", function () { store("outram-cookies-v1", "1"); });
+  }
+
+  /* welcome message (first visit only) */
+  function welcome() {
+    var wl = doc.createElement("div"), last = doc.activeElement;
+    wl.className = "wl"; wl.setAttribute("role", "dialog"); wl.setAttribute("aria-modal", "true"); wl.setAttribute("aria-labelledby", "wl-title");
+    wl.innerHTML = '<div class="wl-card"><div class="wl-top"><img src="' + LOGO + '" width="811" height="282" alt="Outram Concrete &amp; Asphalt Solutions Inc">' +
+      '<button class="wl-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="wl-body"><h2 id="wl-title">Welcome to our new website</h2>' +
+      '<p>Thanks for stopping by. You can now book a mixer online in a few quick steps, check the delivery price for your parish, see the mixers we have for sale and follow our journey, all in one place.</p>' +
+      '<p>Have a look around. If you need anything, call or WhatsApp us on <b>246-822-3288</b>, Monday to Saturday, 9 to 5.</p>' +
+      '<div class="btn-row"><a class="btn btn-black" href="/booking">Book a mixer</a><button class="btn btn-outline" type="button" data-close>Look around</button></div></div></div>';
+    doc.body.appendChild(wl);
+    doc.documentElement.classList.add("wl-open");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { wl.classList.add("in"); }); });
+    var x = wl.querySelector(".wl-x"); x.focus({ preventScroll: true });
+    function close() {
+      store("outram-welcome-v1", "1");
+      doc.removeEventListener("keydown", key);
+      wl.classList.remove("in"); doc.documentElement.classList.remove("wl-open");
+      setTimeout(function () { wl.remove(); if (last && last.focus) last.focus({ preventScroll: true }); setTimeout(cookies, 500); }, 350);
+    }
+    function key(e) {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        var f = wl.querySelectorAll("a,button"), a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    }
+    doc.addEventListener("keydown", key);
+    x.addEventListener("click", close);
+    wl.querySelector("[data-close]").addEventListener("click", close);
+    wl.querySelector('a[href="/booking"]').addEventListener("click", function () { store("outram-welcome-v1", "1"); });
+    wl.addEventListener("click", function (e) { if (e.target === wl) close(); });
+  }
+
+  var wantWelcome = !store("outram-welcome-v1") && !/^\/(booking|manage)/.test(path);
+  setTimeout(wantWelcome ? welcome : cookies, wantWelcome ? 900 : 1200);
+})();

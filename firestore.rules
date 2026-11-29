@@ -32,6 +32,18 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // Mailing list sign-ups from the website footer. Anyone can add an email; only owners can read or remove them.
+    match /subscribers/{subId} {
+      allow create: if true
+        && request.resource.data.keys().hasOnly(['email', 'source', 'created'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.source is string && request.resource.data.source.size() <= 80
+        && request.resource.data.created is string && request.resource.data.created.size() <= 40;
+      allow read, delete: if isOwner();
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;
