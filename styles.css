@@ -1026,3 +1026,17 @@ button.g-tile:hover img{transform:scale(1.04)}
 /* calmer: no floating artwork */
 .hero-art .art,.float-card,.t-float,.banner-art{animation:none!important}
 .vplay::before{animation:none!important;opacity:0}
+
+/* parts */
+.parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.part{background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.part img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.part-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.part-body h3{font-size:18px;margin:0}
+.part-body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.part-body .more-link{margin-top:auto;padding-top:8px;font-size:14px}
+@media (max-width:1000px){.parts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.part-body{padding:14px}.part-body h3{font-size:16px}}
+.part-more{background:var(--black);color:#fff;justify-content:center}.part-more .part-body{justify-content:center;gap:12px;padding:28px}.part-more h3{color:#FFC000;font-size:22px}.part-more p{color:#ddd}.part-more .btn{background:#FFC000;border-color:#FFC000;color:var(--black);align-self:flex-start}
+.part-more .btn{white-space:normal;max-width:100%}
+@media (max-width:700px){.part-body .more-link{font-size:13px}.part-more .part-body{padding:16px}.part-more h3{font-size:18px}.part-more .btn{align-self:stretch;padding:10px 12px;font-size:14px;min-height:42px}}
