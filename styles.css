@@ -1384,3 +1384,15 @@ html.ig-lock,html.ig-lock body{overflow:hidden}
   .ig-nav{top:auto;bottom:auto;margin:0;position:fixed;top:40%;opacity:.9}
 }
 html.ig-lock .wa-float{opacity:0;pointer-events:none}
+
+/* IG mockup: brand touches */
+.ig-follow,.ig-follow:hover{background:linear-gradient(160deg,#FFDC5C,#FFC000 55%,#E5A200);color:#151515}
+.ig-follow:hover{filter:brightness(1.05)}
+.ig-open,.ig-open:hover{background:linear-gradient(160deg,#FFDC5C,#FFC000 55%,#E5A200);color:#151515}
+.ig-side-follow{color:#B88500}
+.ig-tag{color:#00376b}
+.ig-card{position:relative;isolation:isolate;overflow:hidden}
+.ig-card::before{content:"";position:absolute;inset:0;background:var(--pat-gold);background-size:var(--pat-size);opacity:.35;z-index:-1;-webkit-mask:linear-gradient(170deg,#000 0%,rgba(0,0,0,.25) 45%,#000 100%);mask:linear-gradient(170deg,#000 0%,rgba(0,0,0,.25) 45%,#000 100%)}
+.ig-side{position:relative;isolation:isolate;background:#fff}
+.ig-side::before{content:"";position:absolute;inset:0;background:var(--pat-gold);background-size:var(--pat-size);opacity:.3;z-index:-1;pointer-events:none}
+@media (max-width:820px){.ig-box{position:relative;isolation:isolate}.ig-box::before{content:"";position:absolute;inset:0;background:var(--pat-gold);background-size:var(--pat-size);opacity:.3;z-index:-1;pointer-events:none}}

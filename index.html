@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=5d0f7b89">
+<link rel="stylesheet" href="styles.css?v=6e1a8c90">
 <script>document.documentElement.className+=" js";</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Outram Concrete & Asphalt Solutions Inc", "alternateName": "Outram Mixer Rentals", "slogan": "We bring the mixer. You build the dream.", "founder": {"@type": "Person", "name": "Ijariah Outram"}, "description": "Outram Concrete & Asphalt Solutions Inc is a Barbados-based construction equipment company specialising in equipment sales, rentals, repairs and flexible rent-to-own opportunities.", "image": "https://outramsolutions.com/founder.jpg", "logo": "https://outramsolutions.com/logo.png", "url": "https://outramsolutions.com/", "telephone": "+1-246-822-3288", "email": "outrammixers@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Byde Mill", "addressLocality": "St. George", "addressCountry": "BB"}, "openingHours": "Mo-Sa 09:00-17:00", "areaServed": {"@type": "Country", "name": "Barbados"}, "sameAs": ["https://www.instagram.com/outramconcreteandasphalt/", "https://www.facebook.com/p/Outram-Mixer-RentalsOutram-Mixer-Rentals-61550257255957/"]}</script>
 </head>
@@ -175,7 +175,7 @@ Message us to talk through the plan: 246-822-3288.
       <div class="ig-side-cap"><img src="/img/ig/avatar.jpg" width="260" height="260" alt=""><p><b>outramconcreteandasphalt</b> <span class="ig-cap-text"></span></p></div>
       <div class="ig-side-foot">
         <div class="ig-acts"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3A8.5 8.5 0 1 1 20.5 11.5z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></div>
-        <a class="ig-open" href="https://www.instagram.com/outramconcreteandasphalt/" target="_blank" rel="noopener">View on Instagram</a>
+        <a class="ig-open" href="https://www.instagram.com/outramconcreteandasphalt/" target="_blank" rel="noopener">Follow us on Instagram</a>
       </div>
     </div>
   </div>
@@ -186,7 +186,7 @@ Message us to talk through the plan: 246-822-3288.
 var src=m.querySelector('source'),img=m.querySelector('.ig-media img'),cap=m.querySelector('.ig-cap-text');
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function show(i){cur=(i+tiles.length)%tiles.length;var t=tiles[cur];src.srcset=t.dataset.full+'.webp';img.src=t.dataset.full+'.jpg';img.alt=t.querySelector('img').alt;
- cap.innerHTML=esc(t.dataset.cap).replace(/(#\w+)/g,'<a href="https://www.instagram.com/explore/tags/$1" target="_blank" rel="noopener">$1</a>').replace(/tags\/#/g,'tags/').replace(/\n/g,'<br>');m.querySelector('.ig-side-cap').scrollTop=0}
+ cap.innerHTML=esc(t.dataset.cap).replace(/(#\w+)/g,'<span class="ig-tag">$1</span>').replace(/\n/g,'<br>');m.querySelector('.ig-side-cap').scrollTop=0}
 function open(i){last=document.activeElement;show(i);m.hidden=false;document.documentElement.classList.add('ig-lock');requestAnimationFrame(function(){m.classList.add('on')});m.querySelector('.ig-x').focus()}
 function close(){m.classList.remove('on');document.documentElement.classList.remove('ig-lock');setTimeout(function(){m.hidden=true},200);if(last)last.focus()}
 tiles.forEach(function(t,i){t.addEventListener('click',function(e){e.preventDefault();open(i)})});
