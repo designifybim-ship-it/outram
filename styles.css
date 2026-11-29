@@ -1259,3 +1259,21 @@ html.menu-open .wa-float{opacity:0;pointer-events:none}
   .ft-cols{grid-template-columns:1fr 1fr!important;gap:26px 20px}
   .ft-cols>div:first-child,.ft-cols>div:last-child{grid-column:1/-1}
 }
+
+/* WhatsApp: brand yellow + custom icon */
+.btn-wa,.btn-wa:hover{background:linear-gradient(160deg,#FFDC5C 0%,#FFC000 55%,#E5A200 100%);border-color:#E5A200;color:var(--black)}
+.btn-wa:hover{filter:brightness(1.04);box-shadow:0 10px 22px -12px rgba(229,162,0,.9)}
+.btn-wa .ic{color:var(--black);--ya:#fff}
+.rev.wa{border-top-color:var(--gold)}
+.wa-float{background:linear-gradient(160deg,#FFDC5C 0%,#FFC000 55%,#E5A200 100%);box-shadow:0 12px 28px -10px rgba(140,95,0,.65),inset 0 0 0 2px rgba(255,255,255,.35)}
+.wa-float .ic{color:var(--black);--ya:#fff;width:30px;height:30px}
+.wa-float::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #FFC000;opacity:0;transform:scale(.85);transition:opacity .3s,transform .4s}
+.wa-float:hover::after{opacity:.7;transform:scale(1)}
+.wa-ic .wa-h{transform-box:fill-box;transform-origin:50% 50%}
+.wa-ic .wa-b{transform-box:fill-box;transform-origin:20% 90%}
+a:hover>.wa-ic .wa-h,a:focus-visible>.wa-ic .wa-h{animation:waRing .8s ease-in-out}
+a:hover>.wa-ic .wa-b,a:focus-visible>.wa-ic .wa-b{animation:waPop .5s cubic-bezier(.34,1.6,.5,1)}
+@keyframes waRing{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}60%{transform:rotate(7deg)}75%{transform:rotate(-3deg)}}
+@keyframes waPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){a:hover>.wa-ic .wa-h,a:hover>.wa-ic .wa-b{animation:none}}
+li:hover>.wa-ic .wa-h,.help-card:hover .wa-ic .wa-h{animation:waRing .8s ease-in-out}
