@@ -1058,3 +1058,7 @@ button.g-tile:hover img{transform:scale(1.04)}
 .popout-floor{bottom:22px;width:56%;margin-left:-28%;height:38px}
 .popout img{filter:drop-shadow(-16px 8px 0 rgba(21,21,21,.12)) drop-shadow(0 20px 22px rgba(0,0,0,.3))}
 @media (max-width:900px){.popout img{height:440px}.popout-bg{bottom:70px}}
+.popout-bg{display:none!important}
+.popout{min-height:0;padding-top:10px}
+.popout img{height:620px}
+@media (max-width:900px){.popout img{height:460px}}
