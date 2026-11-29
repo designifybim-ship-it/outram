@@ -1527,3 +1527,23 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .spot-list li:hover .n,.spot-list li.on .n{background:linear-gradient(160deg,#FFDC5C,#FFC000 55%,#E5A200);border-color:transparent;transform:rotate(-6deg) scale(1.05)}
 .spot-list li:hover .n .ic,.spot-list li.on .n .ic{--ya:#fff}
 @media (prefers-reduced-motion:reduce){.spot-list li:hover,.spot-list li:hover .n{transform:none}}
+
+/* ---------- journey: first story with the interview ---------- */
+.j-first{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:60px;align-items:start}
+.j-story h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;margin:6px 0 18px}
+.j-story .j-lead{font-size:19px;line-height:1.6;color:#1f1f1f}
+.j-story p{font-size:17px;line-height:1.75;margin:0 0 16px;max-width:640px}
+.j-quote{margin:28px 0;padding:24px 28px;border-radius:16px;background:var(--cream) var(--pat-light);background-size:var(--pat-size);border-left:5px solid var(--gold)}
+.j-quote p{font-size:clamp(19px,2vw,23px)!important;font-weight:800;line-height:1.35!important;color:var(--black);margin:0 0 10px!important}
+.j-quote cite{font-style:normal;font-size:14px;font-weight:700;color:var(--gold-dk)}
+.j-story .story-by{margin-top:26px}
+.j-video{margin:0;position:sticky;top:110px}
+.j-video .vid-wrap{aspect-ratio:720/1092;max-width:340px}
+.j-video figcaption{text-align:center;font-size:14px;font-weight:600;color:var(--muted);margin-top:12px}
+@media (max-width:900px){.j-first{grid-template-columns:1fr;gap:36px}.j-video{position:static;max-width:320px;margin:0 auto}}
+.j-story h3{font-size:20px;margin:30px 0 10px}
+/* header shape: a one-sided sweep instead of the symmetric hill */
+:root{--sweep:90px}
+.banner+.section,.banner+.booking-sec{margin-top:calc(var(--sweep) * -1);border-radius:100% 0 0 0/var(--sweep) 0 0 0}
+.banner{padding-bottom:calc(80px + var(--sweep) - var(--curve))}
+@media (max-width:700px){:root{--sweep:46px}}
