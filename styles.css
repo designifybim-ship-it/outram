@@ -1101,3 +1101,7 @@ button.g-tile:hover img{transform:scale(1.04)}
 @media (max-width:900px){.popout img{height:560px}.home-about{padding-top:60px}}
 @media (max-width:480px){.popout img{height:500px}}
 .hero-grid.solo.left{max-width:1200px}
+@media (max-width:900px){
+  .hero.photo-hero{background-size:auto 46%;background-position:88% calc(100% - 40px);padding:110px 0 330px}
+  .hero.photo-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 52%,rgba(255,196,0,.55) 60%,rgba(255,196,0,0) 70%)!important}
+}
