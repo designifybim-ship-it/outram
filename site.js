@@ -526,3 +526,42 @@
     }
   }
 })();
+
+/* Header nav: sliding pill that follows the mouse and rests on the current page */
+(function () {
+  var nav = document.getElementById("site-nav");
+  if (!nav) return;
+  var ul = nav.querySelector("ul");
+  if (!ul) return;
+  var mq = window.matchMedia("(min-width:901px)");
+  var pill = document.createElement("span");
+  pill.className = "nav-pill";
+  pill.setAttribute("aria-hidden", "true");
+  ul.insertBefore(pill, ul.firstChild);
+  var links = Array.prototype.slice.call(ul.querySelectorAll(":scope > li > .nav-link"));
+  var current = links.filter(function (a) { return a.getAttribute("aria-current") === "page" || a.classList.contains("active"); })[0] || null;
+  var on = null;
+  function moveTo(a, instant) {
+    if (!mq.matches) return;
+    if (on) on.classList.remove("pill-on");
+    on = a;
+    if (!a) { pill.classList.remove("show"); return; }
+    var ur = ul.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (instant) pill.style.transition = "none";
+    pill.style.width = r.width + "px";
+    pill.style.transform = "translateX(" + (r.left - ur.left) + "px)";
+    if (instant) { pill.getBoundingClientRect(); pill.style.transition = ""; }
+    pill.classList.add("show");
+    a.classList.add("pill-on");
+  }
+  links.forEach(function (a) {
+    a.addEventListener("mouseenter", function () { moveTo(a); });
+    a.addEventListener("focus", function () { moveTo(a); });
+  });
+  ul.addEventListener("mouseleave", function () { moveTo(current); });
+  function reset() { if (mq.matches) moveTo(current, true); else { pill.classList.remove("show"); if (on) on.classList.remove("pill-on"); on = null; } }
+  window.addEventListener("resize", reset);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reset);
+  window.addEventListener("load", reset);
+  reset();
+})();

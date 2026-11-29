@@ -982,18 +982,24 @@ button.g-tile:hover img{transform:scale(1.04)}
 .ph-loc{gap:8px}.ph-loc svg{width:22px;height:22px}
 .ig-embed{display:flex;justify-content:center}
 .ig-embed .instagram-media{margin:0 auto!important;max-width:540px!important;width:100%!important;background:transparent;border:0;box-shadow:none}
-/* header hover (smooth underline + calmer buttons) */
+/* header hover: sliding pill + button shine */
 @media (min-width:901px){
-  .site-header .nav-link{position:relative;border-bottom-color:transparent!important;color:var(--black);transition:color .2s}
-  .site-header .nav-link::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:var(--black);transform:scaleX(0);transform-origin:center;transition:transform .25s ease}
-  .site-header .nav-link:hover,.site-header .nav-link:focus-visible{color:var(--black)}
-  .site-header .nav-link:hover::after,.site-header .nav-link:focus-visible::after{transform:scaleX(1)}
-  .site-header .nav-link[aria-current="page"]::after,.site-header .nav-link.active::after{transform:scaleX(1)}
-  .site-header .more-btn::after{right:28px}
+  .site-header .nav ul{position:relative}
+  .site-header .nav-link{position:relative;z-index:1;border-bottom-color:transparent!important;color:var(--black);transition:color .25s ease}
+  .site-header .nav-link:hover{color:var(--black)}
+  .nav-pill{position:absolute;left:0;top:50%;height:38px;width:0;margin-top:-19px;border-radius:999px;background:var(--black);box-shadow:0 6px 16px -6px rgba(0,0,0,.45);opacity:0;z-index:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.45,.5,1),width .45s cubic-bezier(.34,1.45,.5,1),opacity .25s ease,background-color .3s}
+  .nav-pill.show{opacity:1}
+  .site-header .nav-link.pill-on,.site-header .nav-link.pill-on:hover{color:var(--gold)}
+  .site-header.stuck .nav-pill{background:var(--gold);box-shadow:0 6px 16px -8px rgba(229,162,0,.8)}
+  .site-header.stuck .nav-link.pill-on,.site-header.stuck .nav-link.pill-on:hover{color:var(--black)}
+  html:not(.js) .site-header .nav-link[aria-current="page"]{border-bottom-color:var(--black)!important}
 }
-.head-actions .btn{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s}
-.head-actions .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.head-actions .btn{position:relative;overflow:hidden;isolation:isolate;transition:background-color .25s,color .25s,border-color .25s,box-shadow .25s,transform .25s cubic-bezier(.34,1.45,.5,1)}
+.head-actions .btn::before{content:"";position:absolute;top:-10%;left:-75%;width:45%;height:120%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);z-index:-1;transition:left .7s ease;pointer-events:none}
+.head-actions .btn:hover::before{left:135%}
+.head-actions .btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
 .head-actions .btn-black:hover{background:#2a2a2a;border-color:#2a2a2a;color:#fff}
 .head-actions .btn-white:hover{background:var(--black);border-color:var(--black);color:#fff}
 .head-actions .btn-white:hover .ai{color:#fff}
 .site-header.stuck .btn-book:hover{background:var(--black);border-color:var(--black);color:#fff}
+@media (prefers-reduced-motion:reduce){.nav-pill,.head-actions .btn,.head-actions .btn::before{transition:none}}
