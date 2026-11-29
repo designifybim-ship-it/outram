@@ -526,6 +526,7 @@
     }
     if (!finalCheck()) return;
     var url = waUrl();
+    if (window.outramTrack) window.outramTrack("booking");
     window.open(url, "_blank", "noopener");
     finish(url);
   });

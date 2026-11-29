@@ -616,6 +616,7 @@
       } }) }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         form.reset(); store("outram-ml", "1");
+        if (window.outramTrack) window.outramTrack("subscribe");
         say("You're on the list. Thanks for joining!", "ok");
       }).catch(function () { mailto(email); }).then(function () { btn.disabled = false; });
     });
@@ -677,4 +678,41 @@
 
   var wantWelcome = !store("outram-welcome-v1") && !/^\/(booking|manage)/.test(path);
   setTimeout(wantWelcome ? welcome : cookies, wantWelcome ? 900 : 1200);
+})();
+
+/* ---------- Visit counts (no cookies, nothing personal) ----------
+   Adds 1 to today's totals in Firebase: page views per page, plus taps on WhatsApp,
+   call buttons, sent bookings and mailing list sign-ups. Shown in the dashboard. */
+(function () {
+  "use strict";
+  var C = window.OUTRAM_FIREBASE || {};
+  var on = C.apiKey && C.projectId && String(C.apiKey).indexOf("PASTE") !== 0 && window.fetch &&
+    !navigator.webdriver && /outramsolutions\.com$/.test(location.hostname);
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function day() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function slug() {
+    var p = location.pathname.replace(/\.html$/, "").replace(/^\/+|\/+$/g, "") || "home";
+    if (document.querySelector('meta[name="robots"][content="noindex"]')) p = "not-found";
+    return "p_" + p.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
+  }
+  function bump(fields) {
+    if (!on) return;
+    var db = "projects/" + C.projectId + "/databases/(default)";
+    try {
+      fetch("https://firestore.googleapis.com/v1/" + db + "/documents:commit?key=" + encodeURIComponent(C.apiKey), {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{ transform: { document: db + "/documents/stats/" + day(),
+          fieldTransforms: fields.map(function (f) { return { fieldPath: f, increment: { integerValue: "1" } }; }) } }] })
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+  window.outramTrack = function (ev) { bump(["ev_" + ev]); };
+  bump(["views", slug()]);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/wa\.me\//.test(h) && !a.closest("#bk-form")) window.outramTrack("whatsapp");
+    else if (/^tel:/.test(h)) window.outramTrack("call");
+  }, true);
 })();
