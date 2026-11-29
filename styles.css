@@ -1139,3 +1139,11 @@ button.g-tile:hover img{transform:scale(1.04)}
 @media (max-width:900px){.asphalt-hero{background-size:auto 44%;background-position:78% bottom}}
 @media (max-width:1500px){.asphalt-hero::before{background:linear-gradient(90deg,rgba(255,196,0,.95) 0%,rgba(255,196,0,.85) 34%,rgba(255,196,0,.4) 46%,rgba(255,196,0,0) 56%)!important}}
 @media (max-width:900px){.banner.asphalt-hero{padding-bottom:250px}.asphalt-hero{background-size:auto 230px;background-position:82% bottom}.asphalt-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 calc(100% - 250px),rgba(255,196,0,0) calc(100% - 200px))!important}}
+
+/* equipment perks + rto quote */
+.perks{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center}
+.perks li{position:relative;padding-left:26px;font-weight:600;font-size:15px}
+.perks li::before{content:"";position:absolute;left:0;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23151515' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.rto-quote{margin:22px 0 0;padding:14px 18px;border-left:4px solid var(--gold);background:#FFF6D6;border-radius:0 12px 12px 0}
+.rto-quote blockquote{margin:0}.rto-quote p{margin:0;font-weight:700;font-size:16px}
+.rto-quote figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
