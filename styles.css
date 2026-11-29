@@ -1594,3 +1594,7 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .spot-list .n .ic{width:38px;height:38px;margin:0;display:block}
 .spot-list li:hover .n .ic,.spot-list li.on .n .ic{--ya:#FFC000;transform:scale(1.08);transition:transform .25s}
 .spot-list li{align-items:start}
+/* cards with a "best for" line: text grows, so the bottom lines and links line up */
+.card:has(.best)>p{flex:1}
+.card .best{margin-top:18px}
+.card:has(.best) .more-link{margin-top:14px}
