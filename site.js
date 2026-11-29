@@ -715,3 +715,14 @@
     else if (/^tel:/.test(h)) window.outramTrack("call");
   }, true);
 })();
+
+/* replay a list badge's icon when its row is hovered */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".spot-list li"), function (li) {
+    li.addEventListener("mouseenter", function () {
+      var svg = li.querySelector("svg.ic");
+      if (!svg) return;
+      svg.classList.remove("play"); svg.getBoundingClientRect(); svg.classList.add("play");
+    });
+  });
+})();

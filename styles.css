@@ -1518,3 +1518,12 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .ph-loc-note a{color:var(--black);font-weight:700;text-decoration:underline}
 .ph-layout{margin-top:10px}
 @media (max-width:600px){.ph-opts{grid-template-columns:1fr}.ph-loc-row .btn{width:100%}}
+
+/* rent: feature list badges (icons instead of black numbers) */
+.spot-list li{grid-template-columns:52px 1fr;transition:background-color .25s,border-color .25s,transform .25s,box-shadow .25s}
+.spot-list .n{width:52px;height:52px;border-radius:14px;background:#FFF6D6;border:1.5px solid #FFE08A;color:var(--black);transition:background .3s,transform .3s,border-color .3s}
+.spot-list .n .ic{width:28px;height:28px}
+.spot-list li:hover{background:#fff;box-shadow:var(--shadow);transform:translateX(4px)}
+.spot-list li:hover .n,.spot-list li.on .n{background:linear-gradient(160deg,#FFDC5C,#FFC000 55%,#E5A200);border-color:transparent;transform:rotate(-6deg) scale(1.05)}
+.spot-list li:hover .n .ic,.spot-list li.on .n .ic{--ya:#fff}
+@media (prefers-reduced-motion:reduce){.spot-list li:hover,.spot-list li:hover .n{transform:none}}
