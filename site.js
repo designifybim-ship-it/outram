@@ -46,7 +46,16 @@
       burger.setAttribute("aria-expanded", String(open));
       burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       nav.classList.toggle("open", open);
+      setMenu(open);
     });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a") && nav.classList.contains("open")) { burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Open menu"); nav.classList.remove("open"); setMenu(false); }
+    });
+    window.matchMedia("(min-width:901px)").addEventListener("change", function (m) { if (m.matches && nav.classList.contains("open")) { burger.setAttribute("aria-expanded", "false"); nav.classList.remove("open"); setMenu(false); } });
+  }
+  function setMenu(open) {
+    doc.documentElement.classList.toggle("menu-open", open);
+    var h = $(".site-header"); if (h) h.classList.toggle("menu-on", open);
   }
 
   /* ---------- More dropdown ---------- */
@@ -81,6 +90,7 @@
       burger.setAttribute("aria-expanded", "false");
       burger.setAttribute("aria-label", "Open menu");
       nav.classList.remove("open");
+      setMenu(false);
       burger.focus();
     }
   });
