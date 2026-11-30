@@ -688,9 +688,20 @@
       e.preventDefault();
       var email = String(input.value || "").trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || email.length > 120) { input.classList.add("bad"); say("Please enter a valid email address.", "err"); input.focus(); return; }
-      var C = window.OUTRAM_FIREBASE || {};
-      if (!C.apiKey || !C.projectId || String(C.apiKey).indexOf("PASTE") === 0 || !window.fetch) { mailto(email); return; }
       btn.disabled = true; say("Adding you…");
+      mailchimp(email).then(function (r) {
+        if (r === "ok" || r === "already") {
+          form.reset(); store("outram-ml", "1");
+          if (window.outramTrack) window.outramTrack("subscribe");
+          say(r === "already" ? "You're already on the list. Thanks!" : "You're on the list! Check your inbox for a welcome email from Outram.", "ok");
+          btn.disabled = false; return;
+        }
+        firebaseSave(email);
+      });
+    });
+    function firebaseSave(email) {
+      var C = window.OUTRAM_FIREBASE || {};
+      if (!C.apiKey || !C.projectId || String(C.apiKey).indexOf("PASTE") === 0 || !window.fetch) { btn.disabled = false; mailto(email); return; }
       var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(C.projectId) + "/databases/(default)/documents/subscribers?key=" + encodeURIComponent(C.apiKey);
       fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: {
         email: { stringValue: email.toLowerCase() }, source: { stringValue: (location.pathname || "/").slice(0, 80) }, created: { stringValue: new Date().toISOString() }
@@ -700,8 +711,25 @@
         if (window.outramTrack) window.outramTrack("subscribe");
         say("You're on the list. Thanks for joining!", "ok");
       }).catch(function () { mailto(email); }).then(function () { btn.disabled = false; });
-    });
+    }
   });
+
+  /* Mailchimp: add the email to the Outram audience without leaving the site (sends Outram's branded welcome email) */
+  function mailchimp(email) {
+    return new Promise(function (resolve) {
+      var cb = "outramMc" + Date.now(), done = false, sc = doc.createElement("script");
+      var t = setTimeout(function () { finish("fail"); }, 9000);
+      function finish(r) { if (done) return; done = true; clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); resolve(r); }
+      window[cb] = function (d) {
+        var msg = String((d && d.msg) || "").toLowerCase();
+        finish(d && d.result === "success" ? "ok" : msg.indexOf("already subscribed") > -1 ? "already" : "fail");
+      };
+      sc.onerror = function () { finish("fail"); };
+      sc.src = "https://outramsolutions.us7.list-manage.com/subscribe/post-json?u=3e9d039938be69247fa77a8da&id=d3de9317ae&f_id=002ea0e0f0" +
+        "&EMAIL=" + encodeURIComponent(email) + "&b_3e9d039938be69247fa77a8da_d3de9317ae=&c=" + cb;
+      doc.head.appendChild(sc);
+    });
+  }
 
   if (!canStore) return;
   var path = location.pathname.replace(/\.html$/, "");
