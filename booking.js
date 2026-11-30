@@ -177,7 +177,7 @@
 
     head("Details");
     if (s === "rental" || s === "rto" || s === "buy") row(s === "buy" ? "Mixers to buy" : "Mixers", String(state.count));
-    if (mixerText()) row("Mixer", mixerText());
+    if (mixerText()) { var cmx = chosenMixer(); row("Mixer", mixerText() + (cmx && cmx.price ? " ($" + cmx.price + " a day on the website)" : "")); }
     if (s === "rental") row("Rental length", radio("dur"));
     if (s === "rental" || s === "rto" || s === "buy") row("What I'm building", checks("build").join(", "));
     if (s === "service" || s === "repair" || s === "emergency") row("Mixer", radio("whose"));
@@ -390,7 +390,7 @@
   if (cPlus) cPlus.addEventListener("click", function () { state.count = Math.min(5, state.count + 1); renderCount(); renderMixers(); update(); });
 
   /* ---------- mixer choice ---------- */
-  var mxPick = $("#mx-pick"), mxChips = $("#mx-chips");
+  var mxPick = $("#mx-pick"), mxChips = $("#mx-chips"), mxTools = $("#mx-tools");
   function nextFree(m) {
     var t = today();
     for (var i = 1; i <= MAX_DAYS; i++) {
@@ -411,13 +411,22 @@
     if (!mxPick || !mxChips) return;
     var on = pickOn();
     mxPick.hidden = !on;
-    if (!on) { if (state.mixer && !MIXERS.length) state.mixer = ""; renderCalKey(); return; }
+    if (!on) { renderCalKey(); return; }
     if (state.mixer && !chosenMixer()) state.mixer = "";
-    var opts = [{ id: "", name: "Any available mixer", sub: freeText(null) }].concat(MIXERS.map(function (m) { return { id: m.id, name: m.name, sub: freeText(m) }; }));
-    mxChips.innerHTML = opts.map(function (o) {
-      return '<label class="chip mx-chip"><input type="radio" name="mixer" value="' + esc(o.id) + '"' + (state.mixer === o.id ? " checked" : "") +
-        '><span><b>' + esc(o.name) + "</b><small>" + esc(o.sub) + "</small></span></label>";
+    var X = window.outramMx;
+    var any = '<label class="mx-opt any"><input type="radio" name="mixer" value=""' + (state.mixer ? "" : " checked") + '>' +
+      '<span class="mx-card"><span class="mx-img none any-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4.5c2 0 3.2 1 4.3 2.7l1.4 2.2c1.1 1.8 2.3 2.8 4.3 2.8H21M18 12l3 2.7-3 2.8M3 17h4.5c1.3 0 2.2-.4 3-1.1M15 8.4c.8-.6 1.6-.9 2.5-.9H21M18 4.8l3 2.7-3 2.7"/></svg></span>' +
+      '<span class="mx-body"><span class="mx-top"><b class="mx-name">Any available mixer</b></span>' +
+      '<span class="mx-desc">We\u2019ll send whichever one is free on your date.</span>' +
+      '<span class="mx-free"><span class="dot"></span>' + esc(freeText(null)) + "</span></span></span></label>";
+    mxChips.innerHTML = any + MIXERS.map(function (m) {
+      return '<label class="mx-opt"><input type="radio" name="mixer" value="' + esc(m.id) + '"' + (state.mixer === m.id ? " checked" : "") + ">" +
+        '<span class="mx-card">' + (X ? X.photo(m) : "") +
+        '<span class="mx-body"><span class="mx-top"><b class="mx-name">' + esc(m.name) + '</b><span class="mx-price">' + (X ? X.price(m) : "") + "</span></span>" +
+        (m.desc ? '<span class="mx-desc">' + esc(m.desc) + "</span>" : "") +
+        '<span class="mx-free"><span class="dot"></span>' + esc(freeText(m)) + "</span></span></span></label>";
     }).join("");
+    if (X && mxTools && !mxTools.firstChild) mxTools.appendChild(X.toggle(mxChips));
     renderCalKey();
   }
   function setMixer(id) {
@@ -716,6 +725,8 @@
       var r = $('input[name="svc"][value="' + p + '"]', form);
       if (r) { r.checked = true; state.step = 2; state.maxReached = Math.max(2, state.maxReached); }
     }
+    var mx = params.get("mixer");
+    if (mx && /^[\w-]{1,80}$/.test(mx)) { state.mixer = mx; state.count = 1; }
     var par = params.get("parish");
     if (par && F.parish) {
       var match = Array.prototype.filter.call(F.parish.options, function (o) { return o.value === par; })[0];

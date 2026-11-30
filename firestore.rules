@@ -20,6 +20,12 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // Rental mixers (photo, price, description) shown on the Rent and Book online pages.
+    match /public/site/rentals/{mixerId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
     // Mixers for sale shown on the Buy page.
     match /public/site/listings/{listingId} {
       allow read: if true;

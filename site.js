@@ -402,9 +402,97 @@
           desc: strVal(f.desc), status: strVal(f.status) || "Available", photo: strVal(f.photo), created: strVal(f.created) };
       });
     }).catch(function () { return []; });
-    liveP = Promise.all([site, list]).then(function (r) { return { fullDates: r[0].full, mixers: r[0].mixers, listings: r[1] }; });
+    var rent = fetchJSON(base + "/rentals?pageSize=100&" + key).then(function (d) {
+      var out = {};
+      (d.documents || []).forEach(function (x) {
+        var f = x.fields || {};
+        var num = function (v) { return v ? Number(v.integerValue != null ? v.integerValue : v.doubleValue) || 0 : 0; };
+        out[String(x.name || "").split("/").pop()] = { name: strVal(f.name), model: strVal(f.model), desc: strVal(f.desc), photo: strVal(f.photo), price: num(f.price), order: num(f.order) };
+      });
+      return out;
+    }).catch(function () { return {}; });
+    liveP = Promise.all([site, list, rent]).then(function (r) {
+      /* each working mixer: name and booked days from the summary, photo, price and description from its rental card */
+      var mixers = r[0].mixers.map(function (m) {
+        var c = r[2][m.id] || {};
+        return { id: m.id, name: c.name || m.name, model: c.model || m.model, desc: c.desc || "", photo: c.photo || "", price: c.price || 0, order: c.order || 0, booked: m.booked };
+      }).sort(function (a, b) { return a.order - b.order; });
+      return { fullDates: r[0].full, mixers: mixers, listings: r[1] };
+    });
     return liveP;
   };
+
+  /* ---------- rental mixers: shared helpers (Rent page and Book online) ---------- */
+  var MXV = "outram-mx-view";
+  var mxEsc = function (s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var mxOkImg = function (s) { return /^data:image\/(jpeg|png|webp);base64,/.test(s) || /^https:\/\//.test(s); };
+  var MX_ICON = '<svg class="ic xl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M9 15l-3 5.5M13.2 14l3.2 3.6"/><g class="a-churn"><g transform="rotate(-32 11 9.5)"><path class="y" d="M6.5 4.5h7.5l4.5 3v4l-4.5 3H6.5a2.5 2.5 0 0 1-2.5-2.5v-5a2.5 2.5 0 0 1 2.5-2.5z"/></g></g><g class="a-spin"><circle class="o w" cx="17.8" cy="19.1" r="2.1"/><path class="o" d="M17.8 17.6v3"/></g></svg>';
+  window.outramMx = {
+    photo: function (m) {
+      return mxOkImg(m.photo) ? '<img class="mx-img" src="' + mxEsc(m.photo) + '" alt="' + mxEsc(m.name) + '" loading="lazy">' : '<div class="mx-img none">' + MX_ICON + "</div>";
+    },
+    price: function (m) { return m.price ? "$" + (Math.round(m.price * 100) / 100).toLocaleString("en-US") + " <span>a day</span>" : "Ask for the rate"; },
+    esc: mxEsc,
+    view: function () { try { return localStorage.getItem(MXV) === "list" ? "list" : "grid"; } catch (e) { return "grid"; } },
+    setView: function (v) { try { localStorage.setItem(MXV, v); } catch (e) { /* ignore */ } },
+    /* grid / list switch: two small buttons that flip the view class on a container */
+    toggle: function (box, onChange) {
+      var v = window.outramMx.view();
+      var wrap = document.createElement("div");
+      wrap.className = "mx-view";
+      wrap.setAttribute("role", "group");
+      wrap.setAttribute("aria-label", "Show mixers as");
+      wrap.innerHTML = '<button type="button" data-v="grid" aria-label="Grid view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Grid</button>' +
+        '<button type="button" data-v="list" aria-label="List view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="5" height="5" rx="1.2"/><rect x="3.5" y="15" width="5" height="5" rx="1.2"/><path d="M11.5 6.5h9M11.5 17.5h9"/></svg>List</button>';
+      function set(x) {
+        v = x;
+        box.classList.toggle("is-list", v === "list");
+        Array.prototype.forEach.call(wrap.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); });
+        if (onChange) onChange(v);
+      }
+      wrap.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-v]") : null;
+        if (!b) return;
+        window.outramMx.setView(b.getAttribute("data-v"));
+        set(b.getAttribute("data-v"));
+      });
+      set(v);
+      return wrap;
+    }
+  };
+
+  /* ---------- Rent page: choose your mixer ---------- */
+  var rmSec = $("#rent-mixers"), rmGrid = $("#rent-mixer-grid"), rmTools = $("#rent-mixer-tools");
+  if (rmSec && rmGrid) {
+    window.outramLive().then(function (live) {
+      var M = live.mixers || [];
+      if (!M.length) return;
+      var X = window.outramMx, full = live.fullDates || {};
+      var DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      var freeFrom = function (m) {
+        var t = new Date(); t.setHours(12, 0, 0, 0);
+        for (var i = 1; i <= 120; i++) {
+          var d = new Date(t); d.setDate(t.getDate() + i);
+          var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+          if (d.getDay() === 0) continue;
+          if (!m.booked[k]) return i === 1 ? "Free from tomorrow" : "Free from " + DN[d.getDay()] + " " + d.getDate() + " " + MN[d.getMonth()];
+        }
+        return "Booked up for now";
+      };
+      rmGrid.innerHTML = M.map(function (m) {
+        var href = "/booking?svc=rental&mixer=" + encodeURIComponent(m.id) + "#booker";
+        return '<article class="mx-card">' + X.photo(m) +
+          '<div class="mx-body"><div class="mx-top"><h3>' + X.esc(m.name) + '</h3><p class="mx-price">' + X.price(m) + "</p></div>" +
+          (m.model ? '<p class="mx-model">' + X.esc(m.model) + "</p>" : "") +
+          (m.desc ? '<p class="mx-desc">' + X.esc(m.desc) + "</p>" : "") +
+          '<p class="mx-free"><span class="dot"></span>' + freeFrom(m) + "</p>" +
+          '<a class="btn btn-black" href="' + href + '">Enquire</a></div></article>';
+      }).join("");
+      if (rmTools) rmTools.appendChild(X.toggle(rmGrid));
+      rmSec.hidden = false;
+    });
+  }
 
   /* ---------- Buy page: mixers for sale ---------- */
   var saleSec = $("#for-sale"), saleGrid = $("#sale-grid");

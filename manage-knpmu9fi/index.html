@@ -474,15 +474,23 @@ function viewCustomer(id){const c=cust(id);const bks=DB.bookings.filter(b=>b.cus
 /* ---------- MIXERS ---------- */
 V.mixers=function(){
  let h=hdr('Mixers',DB.mixers.length+' mixer'+(DB.mixers.length===1?'':'s')+' in your fleet',`<button class="btn y" onclick="addMixer()">${ic('concrete-mixer','k')}Add mixer</button>`);
- if(DB.mixers.length)h+=`<div class="banner">${ic('info')}<div>Customers can choose a mixer by name on the website's Book online page, and the calendar there shows the days it's already booked. Mixers marked <b>In repair</b> aren't shown.</div></div>`;
+ if(DB.mixers.length)h+=`<div class="banner">${ic('info')}<div>Each mixer shows on the website's Rent and Book online pages with its photo, daily price and description, and the calendar there greys out the days it's already booked. Mixers marked <b>In repair</b> are hidden until they're back in service.</div></div>`;
  h+=DB.mixers.length?`<div class="grid g3">${DB.mixers.map(m=>{const s=mixerState(m);const bks=DB.bookings.filter(b=>b.mixerId===m.id&&b.status!=='Cancelled');const nb=bks.filter(b=>b.status==='Booked'&&b.start>=today()).sort((a,b)=>a.start.localeCompare(b.start))[0];const cur=bks.find(b=>b.status==='Out on site');const svc=(m.service||[]);const earned=bks.reduce((a,b)=>a+days(b.start,b.end)*num(b.rate),0);
-  return`<div class="card mix"><div class="hd">${ic('concrete-mixer')}<div><b>${esc(m.name)}</b><span class="meta">${esc(m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div><span class="pill ${s[1]}" style="margin-left:auto">${s[0]}</span></div>
+  return`<div class="card mix">${m.photo?`<img class="sale-ph" src="${m.photo}" alt="">`:`<div class="sale-ph none">${ic('concrete-mixer')}<span class="meta" style="margin-left:8px">No website photo yet</span></div>`}<div class="hd">${ic('concrete-mixer')}<div><b>${esc(m.name)} · ${money(mixRate(m))} a day</b><span class="meta">${esc(m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div><span class="pill ${s[1]}" style="margin-left:auto">${s[0]}</span></div>
   <div class="meta">${cur?`With <b>${esc(cname(cur.customerId))}</b> until ${fd(cur.end)} (${esc(cur.parish||'')})`:nb?`Next: ${esc(cname(nb.customerId))} from ${fd(nb.start)}`:'No upcoming bookings'}</div>
   <div class="meta">${bks.length} booking${bks.length===1?'':'s'} · ${money(earned)} in rental · ${svc.length} service record${svc.length===1?'':'s'}${svc.length?', last '+fd(svc[svc.length-1].date):''}</div>
   <div class="acts"><button class="btn sm" onclick="addMixer('${m.id}')">Edit</button><button class="btn sm" onclick="logService('${m.id}')">Log service</button><button class="btn sm" onclick="toggleRepair('${m.id}')">${m.inRepair?'Back in service':'Mark in repair'}</button>${svc.length?`<button class="btn sm" onclick="viewService('${m.id}')">History</button>`:''}</div></div>`}).join('')}</div>`:`<div class="card">${emptyBox('concrete-mixer','Add each mixer you rent out so you can track where it is and when it was last serviced.',`<button class="btn sm y" onclick="addMixer()">Add your first mixer</button>`)}</div>`;
  $('#main').innerHTML=h};
-function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name <span class="hint">Customers see this name on the website</span><input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Model<input id="m_model" value="${esc(m.model||'')}"></label><label class="fl">Serial or ID number<input id="m_serial" value="${esc(m.serial||'')}"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label><label class="fl span2">Notes<textarea id="m_notes">${esc(m.notes||'')}</textarea></label></div>`,`${id?`<button class="btn red" onclick="delMixer('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveMixer('${id||''}')">Save mixer</button>`)}
-function saveMixer(id){if(!val('m_name'))return alert('Please give the mixer a name.');let m=id?mixer(id):{id:uid(),service:[]};m.name=val('m_name');m.model=val('m_model');m.serial=val('m_serial');m.bought=val('m_bought');m.notes=val('m_notes');if(!id)DB.mixers.push(m);save();closeM();toast('Mixer saved');render()}
+let MPH='';
+function mPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;shrinkPhoto(f,out=>{MPH=out;const p=document.getElementById('m_prev');if(p)p.innerHTML=`<img src="${MPH}" alt=""><button class="btn sm" type="button" onclick="mNoPhoto()">Remove photo</button>`},1000)}
+function mNoPhoto(){MPH='';const p=document.getElementById('m_prev');if(p)p.innerHTML=''}
+function mixRate(m){return num(m&&m.rate)||num(DB.settings.dailyRate)}
+function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};MPH=m.photo||'';modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name <span class="hint">Customers see this name on the website</span><input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Model<input id="m_model" value="${esc(m.model||'')}"></label><label class="fl">Serial or ID number<input id="m_serial" value="${esc(m.serial||'')}"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label><label class="fl">Daily price ($) <span class="hint">Blank uses your usual rate ($${esc(String(num(DB.settings.dailyRate)||''))})</span><input type="number" step="0.01" id="m_rate" value="${esc(m.rate??'')}" placeholder="${esc(String(num(DB.settings.dailyRate)||''))}"></label>
+ <label class="fl span2">Description on the website <span class="hint">A line or two customers see when choosing a mixer</span><textarea id="m_desc" rows="2" placeholder="Heavy-duty 2-bag diesel mixer, 9 HP. Serviced and ready to go.">${esc(m.desc||'')}</textarea></label>
+ <label class="fl span2">Photo on the website <input type="file" accept="image/*" onchange="mPhoto(this)"><span class="meta">Shrunk automatically before saving. Leave blank to keep the current photo.</span></label>
+ <div class="span2 l-prev" id="m_prev">${MPH?`<img src="${MPH}" alt=""><button class="btn sm" type="button" onclick="mNoPhoto()">Remove photo</button>`:''}</div>
+ <label class="fl span2">Notes <span class="hint">Private</span><textarea id="m_notes">${esc(m.notes||'')}</textarea></label></div>`,`${id?`<button class="btn red" onclick="delMixer('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveMixer('${id||''}')">Save mixer</button>`)}
+function saveMixer(id){if(!val('m_name'))return alert('Please give the mixer a name.');let m=id?mixer(id):{id:uid(),service:[]};m.name=val('m_name');m.model=val('m_model');m.serial=val('m_serial');m.bought=val('m_bought');m.notes=val('m_notes');m.rate=val('m_rate')===''?'':num(val('m_rate'));m.desc=String(document.getElementById('m_desc').value||'').trim();m.photo=MPH||'';if(!id)DB.mixers.push(m);save();closeM();toast('Mixer saved');render()}
 function delMixer(id){if(DB.bookings.some(b=>b.mixerId===id))return alert('This mixer has bookings, so it can\'t be deleted.');if(!confirm('Delete this mixer?'))return;DB.mixers=DB.mixers.filter(m=>m.id!==id);save();closeM();render()}
 function toggleRepair(id){const m=mixer(id);m.inRepair=!m.inRepair;save();toast(m.inRepair?'Marked in repair':'Back in service');render()}
 function logService(id){const m=mixer(id);modal('Log service · '+esc(m.name),'repairs-wrench',`<div class="f f2"><label class="fl">Date<input type="date" id="s_date" value="${today()}"></label><label class="fl">Cost ($)<input type="number" step="0.01" id="s_cost" placeholder="0.00"></label><label class="fl span2">What was done<textarea id="s_note" placeholder="Oil change, new belt, drum cleaned..."></textarea></label><label class="fl span2" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="s_exp" checked style="width:auto"> Also add the cost to expenses</label></div>`,`<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveService('${id}')">Save</button>`)}
@@ -505,7 +513,7 @@ function editBooking(id,pre={}){
  if(!id&&!b.parish&&b.customerId&&cust(b.customerId)?.parish){b.parish=cust(b.customerId).parish;b.fee=DB.settings.fees[b.parish]??''}
  modal(id?'Edit booking':'New booking','booking-calendar',`<div class="f f2">
  <label class="fl">Customer<select id="b_cust" onchange="bCust(this)">${custOpts(b.customerId)}</select></label>
- <label class="fl">Mixer<select id="b_mix" onchange="bCalc()">${opts(DB.mixers.map(m=>[m.id,m.name+' · '+mixerState(m)[0]]),b.mixerId,DB.mixers.length?'Choose a mixer':'Add a mixer first')}</select></label>
+ <label class="fl">Mixer<select id="b_mix" onchange="{const mm=mixer(this.value);if(mm&&num(mm.rate))document.getElementById('b_rate').value=num(mm.rate);bCalc()}">${opts(DB.mixers.map(m=>[m.id,m.name+' · '+mixerState(m)[0]]),b.mixerId,DB.mixers.length?'Choose a mixer':'Add a mixer first')}</select></label>
  <div id="b_newc" class="span2" style="display:none"></div>
  <label class="fl">Start date<input type="date" id="b_start" value="${esc(b.start)}" onchange="if(val('b_end')<this.value)document.getElementById('b_end').value=this.value;bCalc()"></label>
  <label class="fl">End date<input type="date" id="b_end" value="${esc(b.end)}" onchange="bCalc()"></label>
@@ -886,13 +894,14 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  let syncedPriv = new Map(), syncedList = new Map(), syncedArt = new Map(), syncedMain = "", syncedPublic = "";
+  let syncedPriv = new Map(), syncedList = new Map(), syncedRent = new Map(), syncedArt = new Map(), syncedMain = "", syncedPublic = "";
   let pending = false, timer = null, saving = false, lastPull = 0, started = false, failed = false, keepMsg = "";
 
   const mainRef = doc(db, "admin", "main");
   const pubRef = doc(db, "public", "site");
   const pc = (c) => collection(db, "admin", "main", c);
   const lc = collection(db, "public", "site", "listings");
+  const rc = collection(db, "public", "site", "rentals");
   window.delSub = async (id) => { const b = writeBatch(db); b.delete(doc(db, "subscribers", id)); await b.commit(); };
 
   function status(t, cls) {
@@ -919,6 +928,8 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     const list = new Map();
     ls.forEach((d) => { const r = { id: d.id, ...d.data() }; out.listings.push(r); list.set(d.id, JSON.stringify(listingDoc(r))); });
     const art = new Map();
+    const rent = new Map();
+    try { (await getDocs(rc)).forEach((d) => rent.set(d.id, JSON.stringify(rentalDoc(d.data())))); } catch (e) { /* new collection */ }
     out.listings.sort((a, b) => (b.created || "").localeCompare(a.created || ""));
     try {
       const ss = await getDocs(collection(db, "subscribers"));
@@ -932,7 +943,7 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     } catch (e) { window.STATS = window.STATS || []; }
     const next = window.normalize({ settings: main.settings || window.blank().settings, counters: main.counters, lastBackup: main.lastBackup || null, ...out });
     window.setDB(next);
-    syncedPriv = priv; syncedList = list; syncedArt = art;
+    syncedPriv = priv; syncedList = list; syncedRent = rent; syncedArt = art;
     syncedMain = JSON.stringify(mainPart(next));
     const p = await getDoc(pubRef);
     syncedPublic = p.exists() ? JSON.stringify({ fullDates: p.data().fullDates || [], activeMixers: p.data().activeMixers || 0,
@@ -950,6 +961,12 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
   const articleDoc = (r) => ({
     title: String(r.title || ""), summary: String(r.summary || ""), body: String(r.body || ""),
     cover: String(r.cover || ""), date: String(r.date || ""), updated: String(r.updated || "")
+  });
+
+  /* the rental card each working mixer gets on the website (photo, price, description) */
+  const rentalDoc = (r) => ({
+    name: String(r.name || "Mixer"), model: String(r.model || ""), desc: String(r.desc || ""), photo: String(r.photo || ""),
+    price: Number(r.price) || 0, order: Number(r.order) || 0
   });
 
   /* ---------- public summary: each working mixer's booked days, and dates when every one is booked ---------- */
@@ -1003,6 +1020,11 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
       (d.listings || []).forEach((r) => { if (r && r.id) nowList.set(r.id, JSON.stringify(listingDoc(r))); });
       nowList.forEach((v, k) => { if (syncedList.get(k) !== v) ops.push(["set", doc(db, "public", "site", "listings", k), JSON.parse(v), k, v, "l"]); });
       syncedList.forEach((v, k) => { if (!nowList.has(k)) ops.push(["del", doc(db, "public", "site", "listings", k), null, k, null, "l"]); });
+      const nowRent = new Map();
+      const baseRate = Number(d.settings && d.settings.dailyRate) || 0;
+      (d.mixers || []).forEach((m, i) => { if (m && m.id && !m.inRepair) nowRent.set(String(m.id), JSON.stringify(rentalDoc({ ...m, price: Number(m.rate) || baseRate, order: i }))); });
+      nowRent.forEach((v, k) => { if (syncedRent.get(k) !== v) ops.push(["set", doc(db, "public", "site", "rentals", k), JSON.parse(v), k, v, "r"]); });
+      syncedRent.forEach((v, k) => { if (!nowRent.has(k)) ops.push(["del", doc(db, "public", "site", "rentals", k), null, k, null, "r"]); });
       const mainNow = JSON.stringify(mainPart(d));
       if (mainNow !== syncedMain) ops.push(["set", mainRef, { data: mainNow, updated: new Date().toISOString() }, "main", mainNow, "m"]);
       const pub = publicSummary(d);
@@ -1025,6 +1047,7 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
           if (where === "p") { kind === "set" ? syncedPriv.set(k, v) : syncedPriv.delete(k); }
           else if (where === "l") { kind === "set" ? syncedList.set(k, v) : syncedList.delete(k); }
           else if (where === "a") { kind === "set" ? syncedArt.set(k, v) : syncedArt.delete(k); }
+          else if (where === "r") { kind === "set" ? syncedRent.set(k, v) : syncedRent.delete(k); }
           else if (where === "m") syncedMain = v;
           else if (where === "pub") syncedPublic = v;
         });
