@@ -74,13 +74,13 @@
     const d = f.d ? DB.docs.find((x) => x.id === f.d) : null;
     const b = f.b ? DB.bookings.find((x) => x.id === f.b) : (d && d.bookingId ? DB.bookings.find((x) => x.id === d.bookingId) : null);
     const c = f.c ? cust(f.c) : (b ? cust(b.customerId) : (d ? cust(d.customerId) : null));
-    return { c, b, d };
+    return { c, b, d, date: f.date };
   }
   function auto(name, X) {
     const s = DB.settings, { c, b, d } = X;
     const t = d ? docTotals(d) : null, m = b ? mixer(b.mixerId) : null;
     switch (name) {
-      case "Today": return fd(today());
+      case "Today": return fd(X.date || today());
       case "Customer name": return c ? c.name : "";
       case "Customer first name": return c ? String(c.name || "").replace(/^Sample:\s*/, "").split(" ")[0] : "";
       case "Customer address": return c ? [c.address, c.parish].filter(Boolean).join(", ") : "";
@@ -530,8 +530,9 @@
       const groups = {};
       used.forEach((f) => { (groups[GROUP(f)] = groups[GROUP(f)] || []).push(f); });
       const order = ["Type in"];
-      el.innerHTML = head("Who's it for?", "Pick a customer and their name, address, booking and invoice details go in by themselves.") +
+      el.innerHTML = head("Who's it for?", "Set the date, then pick a customer. Their name, address, booking and invoice details go in by themselves.") +
         `<div class="lp-fill">
+          <label>Date on the letter<input type="date" data-act="filldate" data-f="Today" value="${h(doc.fill.date || today())}"></label>
           <label>Customer<select data-act="fillc"><option value="">Choose a customer…</option>${cs.map((c) => `<option value="${c.id}"${doc.fill.c === c.id || (X.c && X.c.id === c.id) ? " selected" : ""}>${h(c.name)}</option>`).join("")}</select></label>
           <label>Booking<select data-act="fillb"><option value="">None</option>${bs.map((b) => `<option value="${b.id}"${X.b && X.b.id === b.id ? " selected" : ""}>${h(mname(b.mixerId))} · ${fd(b.start)}${doc.fill.c ? "" : " · " + h(cname(b.customerId))}</option>`).join("")}</select></label>
           <label>Invoice<select data-act="filld"><option value="">None</option>${ds.map((d) => { const t = docTotals(d); return `<option value="${d.id}"${X.d && X.d.id === d.id ? " selected" : ""}>${h(d.no)} · ${money(t.bal)} owed</option>`; }).join("")}</select></label>
@@ -707,6 +708,7 @@
     const d = ed.doc;
     d.name = (d.name || "").trim() || (d.kind === "email" ? "Untitled email" : "Untitled letter");
     d.updated = new Date().toISOString();
+    d.fill = d.fill || {}; if (!d.fill.date && d.kind === "letter") d.fill.date = today();
     DB.letters = DB.letters || [];
     if (!d.id) { d.id = uid(); DB.letters.unshift(clone(d)); }
     else { const i = DB.letters.findIndex((x) => x.id === d.id); if (i >= 0) DB.letters[i] = clone(d); else DB.letters.unshift(clone(d)); }
@@ -845,7 +847,8 @@
     root.addEventListener("change", (e) => {
       if (!ed) return;
       const t = e.target, a = t.dataset.act;
-      if (a === "fillc") { ed.doc.fill = { c: t.value || undefined }; changed(true); drawPanel(); return; }
+      if (a === "filldate") { ed.doc.fill = Object.assign({}, ed.doc.fill, { date: t.value || undefined }); changed(true); return; }
+      if (a === "fillc") { ed.doc.fill = { c: t.value || undefined, date: ed.doc.fill.date }; changed(true); drawPanel(); return; }
       if (a === "fillb") { const b = DB.bookings.find((x) => x.id === t.value); ed.doc.fill = Object.assign({}, ed.doc.fill, { b: t.value || undefined, c: b ? b.customerId : ed.doc.fill.c }); changed(true); drawPanel(); return; }
       if (a === "filld") { const d = DB.docs.find((x) => x.id === t.value); ed.doc.fill = Object.assign({}, ed.doc.fill, { d: t.value || undefined, c: d ? d.customerId : ed.doc.fill.c, b: d && d.bookingId ? d.bookingId : ed.doc.fill.b }); changed(true); drawPanel(); return; }
       if (a === "setchk") { const b = B(ed.sel); b[t.dataset.k] = t.checked; changed(true); return; }
