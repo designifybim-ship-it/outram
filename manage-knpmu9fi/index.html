@@ -394,7 +394,7 @@ function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===7)d='1246'
 function wa(phone,text){const n=waNum(phone);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank')}
 
 /* nav */
-const PAGES=[['home','Home','growth-chart'],['bookings','Bookings','agreement-clipboard'],['calendar','Calendar','booking-calendar'],['customers','Customers','customers'],['agreements','Agreements','agreement-clipboard'],['mixers','Mixers','concrete-mixer'],['sale','For sale','cash'],['journal','Journey','pen'],['docs','Quotes & invoices','invoice'],['payments','Payments & receipts','cash-payment'],['expenses','Expenses','receipt'],['mail','Mailing list','email'],['visits','Website visitors','visitors'],['settings','Settings & backup','toolbox']];
+const PAGES=[['home','Home','growth-chart'],['bookings','Bookings','agreement-clipboard'],['calendar','Calendar','booking-calendar'],['customers','Customers','customers'],['agreements','Agreements','agreement-clipboard'],['mixers','Mixers','concrete-mixer'],['sale','For sale','cash'],['docs','Quotes & invoices','invoice'],['payments','Payments & receipts','cash-payment'],['expenses','Expenses','receipt'],['mail','Mailing list','email'],['visits','Website visitors','visitors'],['settings','Settings & backup','toolbox']];
 function nav(){$('#nav').innerHTML=PAGES.map(([k,t,i])=>`<a href="#${k}" data-k="${k}"><span class="ico-w">${ic(i,'b')}</span><span class="ico-k">${ic(i,'k')}</span>${t}</a>`).join('')}
 function page(){return (location.hash||'#home').slice(1).split('/')[0]||'home'}
 function render(){const p=page();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===p));$('#side').classList.remove('open');(V[p]||V.home)();window.scrollTo(0,0)}
@@ -474,13 +474,14 @@ function viewCustomer(id){const c=cust(id);const bks=DB.bookings.filter(b=>b.cus
 /* ---------- MIXERS ---------- */
 V.mixers=function(){
  let h=hdr('Mixers',DB.mixers.length+' mixer'+(DB.mixers.length===1?'':'s')+' in your fleet',`<button class="btn y" onclick="addMixer()">${ic('concrete-mixer','k')}Add mixer</button>`);
+ if(DB.mixers.length)h+=`<div class="banner">${ic('info')}<div>Customers can choose a mixer by name on the website's Book online page, and the calendar there shows the days it's already booked. Mixers marked <b>In repair</b> aren't shown.</div></div>`;
  h+=DB.mixers.length?`<div class="grid g3">${DB.mixers.map(m=>{const s=mixerState(m);const bks=DB.bookings.filter(b=>b.mixerId===m.id&&b.status!=='Cancelled');const nb=bks.filter(b=>b.status==='Booked'&&b.start>=today()).sort((a,b)=>a.start.localeCompare(b.start))[0];const cur=bks.find(b=>b.status==='Out on site');const svc=(m.service||[]);const earned=bks.reduce((a,b)=>a+days(b.start,b.end)*num(b.rate),0);
   return`<div class="card mix"><div class="hd">${ic('concrete-mixer')}<div><b>${esc(m.name)}</b><span class="meta">${esc(m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div><span class="pill ${s[1]}" style="margin-left:auto">${s[0]}</span></div>
   <div class="meta">${cur?`With <b>${esc(cname(cur.customerId))}</b> until ${fd(cur.end)} (${esc(cur.parish||'')})`:nb?`Next: ${esc(cname(nb.customerId))} from ${fd(nb.start)}`:'No upcoming bookings'}</div>
   <div class="meta">${bks.length} booking${bks.length===1?'':'s'} · ${money(earned)} in rental · ${svc.length} service record${svc.length===1?'':'s'}${svc.length?', last '+fd(svc[svc.length-1].date):''}</div>
   <div class="acts"><button class="btn sm" onclick="addMixer('${m.id}')">Edit</button><button class="btn sm" onclick="logService('${m.id}')">Log service</button><button class="btn sm" onclick="toggleRepair('${m.id}')">${m.inRepair?'Back in service':'Mark in repair'}</button>${svc.length?`<button class="btn sm" onclick="viewService('${m.id}')">History</button>`:''}</div></div>`}).join('')}</div>`:`<div class="card">${emptyBox('concrete-mixer','Add each mixer you rent out so you can track where it is and when it was last serviced.',`<button class="btn sm y" onclick="addMixer()">Add your first mixer</button>`)}</div>`;
  $('#main').innerHTML=h};
-function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name<input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Model<input id="m_model" value="${esc(m.model||'')}"></label><label class="fl">Serial or ID number<input id="m_serial" value="${esc(m.serial||'')}"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label><label class="fl span2">Notes<textarea id="m_notes">${esc(m.notes||'')}</textarea></label></div>`,`${id?`<button class="btn red" onclick="delMixer('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveMixer('${id||''}')">Save mixer</button>`)}
+function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name <span class="hint">Customers see this name on the website</span><input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Model<input id="m_model" value="${esc(m.model||'')}"></label><label class="fl">Serial or ID number<input id="m_serial" value="${esc(m.serial||'')}"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label><label class="fl span2">Notes<textarea id="m_notes">${esc(m.notes||'')}</textarea></label></div>`,`${id?`<button class="btn red" onclick="delMixer('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveMixer('${id||''}')">Save mixer</button>`)}
 function saveMixer(id){if(!val('m_name'))return alert('Please give the mixer a name.');let m=id?mixer(id):{id:uid(),service:[]};m.name=val('m_name');m.model=val('m_model');m.serial=val('m_serial');m.bought=val('m_bought');m.notes=val('m_notes');if(!id)DB.mixers.push(m);save();closeM();toast('Mixer saved');render()}
 function delMixer(id){if(DB.bookings.some(b=>b.mixerId===id))return alert('This mixer has bookings, so it can\'t be deleted.');if(!confirm('Delete this mixer?'))return;DB.mixers=DB.mixers.filter(m=>m.id!==id);save();closeM();render()}
 function toggleRepair(id){const m=mixer(id);m.inRepair=!m.inRepair;save();toast(m.inRepair?'Marked in repair':'Back in service');render()}
@@ -841,57 +842,15 @@ window.startApp=function(){nav();updBk();window.addEventListener('hashchange',re
 /* ---------- JOURNEY (articles shown on the website's Journey page) ---------- */
 (function(){const pen=(s,a)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 26 26" class="i" aria-hidden="true"><path fill="none" stroke="${s}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.1-4.2L15.6 5.3a2.2 2.2 0 0 1 3.1 3.1L8.2 18.9z"/><path fill="none" stroke="${a}" stroke-width="2.2" stroke-linecap="round" d="M13.6 7.3l3.1 3.1M12.5 21h8"/></svg>`;
  ICONS.w.pen=pen('#151515','#F0B000');ICONS.b.pen=pen('#FFFFFF','#FFC000');if(ICONS.k)ICONS.k.pen=pen('#151515','#151515')})();
-let APH='';
-const SITE_URL=()=>{const w=String(DB.settings.website||'outramsolutions.com').replace(/\/+$/,'');return(/^https?:\/\//.test(w)?w:'https://'+w)};
-function words(t){return(String(t||'').trim().match(/\S+/g)||[]).length}
-V.journal=function(){
- const A=(DB.articles||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||'').localeCompare(a.created||''));
- const pub=A.filter(a=>a.status==='Published').length;
- let h=hdr('Journey',pub?pub+' published on the website':'Stories about building Outram',`<button class="btn y" onclick="editArticle()">${ic('pen','k')}Write a post</button>`);
- h+=`<div class="banner">${ic('info')}<div>Write about the journey so far: how Outram started, the wins, the hard days, what you've learned. Posts marked <b>Published</b> show on the website's <b>Journey</b> page. <b>Drafts</b> stay private here until you're ready.</div></div>`;
- h+=A.length?`<div class="arts">${A.map(a=>`<div class="card art">${a.cover?`<img class="art-ph" src="${a.cover}" alt="">`:`<div class="art-ph none">${ic('pen')}</div>`}
-  <div class="art-tx"><div class="hd"><div><b>${esc(a.title||'Untitled')}</b><span class="meta">${a.date?fd(a.date):''} · ${words(a.body)} words</span></div><span class="pill ${a.status==='Published'?'p-ok':'p-k'}" style="margin-left:auto">${a.status==='Published'?'Published':'Draft'}</span></div>
-  ${a.summary?`<div class="meta">${esc(a.summary)}</div>`:''}
-  <div class="acts"><button class="btn sm" onclick="editArticle('${a.id}')">Edit</button>${a.status==='Published'?`<button class="btn sm" onclick="setArticle('${a.id}','Draft')">Unpublish</button><a class="btn sm" target="_blank" rel="noopener" href="${SITE_URL()}/journal?post=${encodeURIComponent(a.id)}">View on website</a>`:`<button class="btn sm y" onclick="setArticle('${a.id}','Published')">Publish</button>`}</div></div></div>`).join('')}</div>`
- :`<div class="card">${emptyBox('pen','No posts yet. Write the first one about how Outram started.',`<button class="btn sm y" onclick="editArticle()">Write your first post</button>`)}</div>`;
- $('#main').innerHTML=h};
-function editArticle(id){const a=id?(DB.articles||[]).find(x=>x.id===id):{title:'',summary:'',body:'',cover:'',status:'Draft',date:today()};if(!a)return;APH=a.cover||'';
- modal(id?'Edit post':'New post','pen',`<div class="f f2">
- <label class="fl span2">Title<input id="a_title" value="${esc(a.title||'')}" placeholder="e.g. From a 9 to 5 to a 5 to 9"></label>
- <label class="fl">Date<input id="a_date" type="date" value="${esc(a.date||today())}"></label>
- <label class="fl">Status<select id="a_status"><option value="Draft"${a.status!=='Published'?' selected':''}>Draft (private)</option><option value="Published"${a.status==='Published'?' selected':''}>Published (on the website)</option></select></label>
- <label class="fl span2">Short summary<textarea id="a_sum" rows="2" placeholder="One or two sentences shown on the Journey page list">${esc(a.summary||'')}</textarea></label>
- <label class="fl span2">Story<textarea id="a_body" class="a-body" oninput="document.getElementById('a_wc').textContent=words(this.value)+' words'" placeholder="Write the story here...">${esc(a.body||'')}</textarea>
-  <span class="meta"><b id="a_wc">${words(a.body)} words</b> · Leave a blank line between paragraphs. Start a line with <b>##</b> for a heading, or <b>&gt;</b> for a pull quote.</span></label>
- <label class="fl span2">Cover photo (optional)<input type="file" accept="image/*" onchange="aPhoto(this)"><span class="meta">Shrunk automatically before saving.</span></label>
- <div class="span2 l-prev" id="a_prev">${APH?`<img src="${APH}" alt=""><button class="btn sm" type="button" onclick="aNoPhoto()">Remove photo</button>`:''}</div></div>`,
- `${id?`<button class="btn red" onclick="delArticle('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveArticle(${id?`'${id}'`:''})">Save post</button>`,true)}
-function aPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;shrinkPhoto(f,out=>{APH=out;const p=document.getElementById('a_prev');if(p)p.innerHTML=`<img src="${out}" alt=""><button class="btn sm" type="button" onclick="aNoPhoto()">Remove photo</button>`},1600)}
-function aNoPhoto(){APH='';const p=document.getElementById('a_prev');if(p)p.innerHTML=''}
-function saveArticle(id){const t=val('a_title'),body=String(document.getElementById('a_body').value||'').replace(/\r\n/g,'\n').trim();
- if(!t)return alert('Please give the post a title.');
- if(val('a_status')==='Published'&&!body)return alert('Write the story before publishing it, or save it as a draft.');
- if(body.length>200000)return alert('This post is too long to save. Try splitting it into two posts.');
- DB.articles=DB.articles||[];let a=id?DB.articles.find(x=>x.id===id):null;
- if(!a){a={id:uid(),created:new Date().toISOString()};DB.articles.push(a)}
- const was=a.status;
- Object.assign(a,{title:t,date:val('a_date')||today(),status:val('a_status')||'Draft',summary:String(document.getElementById('a_sum').value||'').trim(),body,cover:APH||'',updated:new Date().toISOString()});
- save();closeM();toast(a.status==='Published'?(was==='Published'?'Post updated on the website':'Post published on the website'):'Draft saved');render()}
-function setArticle(id,st){const a=(DB.articles||[]).find(x=>x.id===id);if(!a)return;
- if(st==='Published'&&!String(a.body||'').trim())return editArticle(id);
- a.status=st;a.updated=new Date().toISOString();save();toast(st==='Published'?'Published on the website':'Taken off the website');render()}
-function delArticle(id){if(!confirm('Delete this post? If it is published it comes off the website too.'))return;DB.articles=(DB.articles||[]).filter(x=>x.id!==id);save();closeM();toast('Post deleted');render()}
 (function(){const d0=window.demo;if(typeof d0!=='function')return;window.demo=function(){d0.apply(this,arguments);if(!(window.STATS||[]).length){const R=[],P=['p_home','p_rent','p_booking','p_buy','p_maintenance','p_pothole_repair','p_faq','p_contact','p_concrete_mixer_rental_st_george'],W=[40,22,14,9,7,6,5,4,3];for(let i=0;i<30;i++){const x=new Date();x.setDate(x.getDate()-i);const k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');const r={day:k,views:0};P.forEach((p,j)=>{const v=Math.round(W[j]*(0.6+((i*7+j*13)%10)/12)*(x.getDay()===0?.5:1));r[p]=v;r.views+=v});r.ev_booking=(i*3)%4;r.ev_whatsapp=3+(i*5)%6;r.ev_call=1+(i*2)%3;r.ev_subscribe=i%5===0?1:0;R.push(r)}window.STATS=R}if(!(window.SUBS||[]).length)window.SUBS=[{id:'s1',email:'jason.b@example.com',source:'/',created:'2026-11-20T14:10:00Z'},{id:'s2',email:'kim.harding@example.com',source:'/rent',created:'2026-11-24T09:32:00Z'},{id:'s3',email:'marcia@example.com',source:'/pothole-repair',created:'2026-11-27T18:05:00Z'}];DB.articles=DB.articles||[];
- if(!DB.articles.length){DB.articles.push({id:uid(),created:new Date().toISOString(),updated:new Date().toISOString(),status:'Published',date:today(),title:'Sample post (preview only)',
-  summary:'This is placeholder text to show how a post looks. Ijariah writes the real stories.',
-  body:'This is a sample paragraph. Each blank line starts a new paragraph on the website.\n\n## A heading looks like this\n\nStart a line with two hash marks to make a heading, like the one above.\n\n> Start a line with an arrow to make a pull quote.\n\nThat\'s all the formatting there is. Write it the way you\'d say it.',cover:''});save();render()}}})();
+ save();render()}})();
 
 </script>
 <script src="../firebase-config.js"></script>
 <script type="module">
 /* Outram dashboard: Firebase login + cloud sync.
    Private records live under admin/main (only the owner accounts can read or write them).
-   The public website reads only public/site (fully booked dates) and public/site/listings (mixers for sale) and public/site/articles (published Journey posts; drafts stay in admin). */
+   The public website reads only public/site (each working mixer's name and booked days, and fully booked dates) and public/site/listings (mixers for sale). */
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 
 const CFG = window.OUTRAM_FIREBASE || {};
@@ -934,7 +893,6 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
   const pubRef = doc(db, "public", "site");
   const pc = (c) => collection(db, "admin", "main", c);
   const lc = collection(db, "public", "site", "listings");
-  const ac = collection(db, "public", "site", "articles");
   window.delSub = async (id) => { const b = writeBatch(db); b.delete(doc(db, "subscribers", id)); await b.commit(); };
 
   function status(t, cls) {
@@ -960,9 +918,7 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     const ls = await getDocs(lc);
     const list = new Map();
     ls.forEach((d) => { const r = { id: d.id, ...d.data() }; out.listings.push(r); list.set(d.id, JSON.stringify(listingDoc(r))); });
-    const as = await getDocs(ac);
     const art = new Map();
-    as.forEach((d) => art.set(d.id, JSON.stringify(articleDoc(d.data()))));
     out.listings.sort((a, b) => (b.created || "").localeCompare(a.created || ""));
     try {
       const ss = await getDocs(collection(db, "subscribers"));
@@ -979,7 +935,8 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     syncedPriv = priv; syncedList = list; syncedArt = art;
     syncedMain = JSON.stringify(mainPart(next));
     const p = await getDoc(pubRef);
-    syncedPublic = p.exists() ? JSON.stringify({ fullDates: p.data().fullDates || [], activeMixers: p.data().activeMixers || 0 }) : "";
+    syncedPublic = p.exists() ? JSON.stringify({ fullDates: p.data().fullDates || [], activeMixers: p.data().activeMixers || 0,
+      mixers: (p.data().mixers || []).map((m) => ({ id: String(m.id || ""), name: String(m.name || ""), model: String(m.model || ""), booked: m.booked || [] })) }) : "";
     lastPull = Date.now();
   }
 
@@ -995,11 +952,13 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     cover: String(r.cover || ""), date: String(r.date || ""), updated: String(r.updated || "")
   });
 
-  /* ---------- public summary: dates when every working mixer is booked ---------- */
+  /* ---------- public summary: each working mixer's booked days, and dates when every one is booked ---------- */
   function publicSummary(d) {
-    const active = d.mixers.filter((m) => !m.inRepair).map((m) => m.id);
+    const working = d.mixers.filter((m) => !m.inRepair);
+    const active = working.map((m) => m.id);
     const set = new Set(active);
     const fullDates = [];
+    const perMixer = {};
     if (active.length) {
       const t0 = new Date(); t0.setHours(12, 0, 0, 0);
       const count = {};
@@ -1017,12 +976,15 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
         while (keyOf(cur) <= e && guard++ < 400) {
           const k = keyOf(cur);
           (count[k] = count[k] || new Set()).add(b.mixerId);
+          (perMixer[b.mixerId] = perMixer[b.mixerId] || new Set()).add(k);
           cur.setDate(cur.getDate() + 1);
         }
       });
       Object.keys(count).sort().forEach((k) => { if (count[k].size >= active.length) fullDates.push(k); });
     }
-    return { fullDates, activeMixers: active.length };
+    const mixers = working.map((m) => ({ id: String(m.id), name: String(m.name || "Mixer"), model: String(m.model || ""),
+      booked: [...(perMixer[m.id] || [])].sort() }));
+    return { fullDates, activeMixers: active.length, mixers };
   }
 
   /* ---------- push changes ---------- */
@@ -1041,10 +1003,6 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
       (d.listings || []).forEach((r) => { if (r && r.id) nowList.set(r.id, JSON.stringify(listingDoc(r))); });
       nowList.forEach((v, k) => { if (syncedList.get(k) !== v) ops.push(["set", doc(db, "public", "site", "listings", k), JSON.parse(v), k, v, "l"]); });
       syncedList.forEach((v, k) => { if (!nowList.has(k)) ops.push(["del", doc(db, "public", "site", "listings", k), null, k, null, "l"]); });
-      const nowArt = new Map();
-      (d.articles || []).forEach((r) => { if (r && r.id && r.status === "Published") nowArt.set(r.id, JSON.stringify(articleDoc(r))); });
-      nowArt.forEach((v, k) => { if (syncedArt.get(k) !== v) ops.push(["set", doc(db, "public", "site", "articles", k), JSON.parse(v), k, v, "a"]); });
-      syncedArt.forEach((v, k) => { if (!nowArt.has(k)) ops.push(["del", doc(db, "public", "site", "articles", k), null, k, null, "a"]); });
       const mainNow = JSON.stringify(mainPart(d));
       if (mainNow !== syncedMain) ops.push(["set", mainRef, { data: mainNow, updated: new Date().toISOString() }, "main", mainNow, "m"]);
       const pub = publicSummary(d);

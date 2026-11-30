@@ -1647,3 +1647,12 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .site-header.menu-on.stuck{top:0;left:0;right:0;max-width:none;border-radius:0;animation:none}
 .site-header.menu-on.stuck::after{display:none}
 @media (prefers-reduced-motion:reduce){.site-header.stuck{animation:none}}
+
+/* Book online: choose a mixer */
+.blk.mx-wrap{margin-bottom:0}
+.mx-pick{border:0;padding:0;margin:0 0 28px;min-width:0}
+.mx-hint{margin:-4px 0 12px;font-size:14px;color:var(--muted,#5f5f5f)}
+.mx-chip span{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:150px;padding:10px 16px}
+.mx-chip b{font-weight:700;font-size:15px}
+.mx-chip small{font-weight:500;font-size:12.5px;color:#5f5f5f}
+.mx-chip input:checked+span small{color:var(--black)}

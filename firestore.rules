@@ -14,7 +14,7 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
 
-    // Public summary the website reads: fully booked dates.
+    // Public summary the website reads: fully booked dates and each rental mixer's booked days.
     match /public/site {
       allow read: if true;
       allow write: if isOwner();
@@ -22,12 +22,6 @@ service cloud.firestore {
 
     // Mixers for sale shown on the Buy page.
     match /public/site/listings/{listingId} {
-      allow read: if true;
-      allow write: if isOwner();
-    }
-
-    // Published Journey posts shown on the Journey page. Drafts stay in admin.
-    match /public/site/articles/{articleId} {
       allow read: if true;
       allow write: if isOwner();
     }

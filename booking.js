@@ -19,6 +19,7 @@
   var STORE = "outram-booking-v3";
   var MAX_DAYS = 120;
   var FULL = {}; /* days when every rental mixer is booked (from the dashboard) */
+  var MIXERS = []; /* each working mixer and the days it is booked (from the dashboard) */
 
   var SVC = {
     rental:    { name: "Mixer rental",       title: "Tell us about the rental",  sub: "How many mixers, for how long, and what you're building.", when: "Delivery date" },
@@ -44,7 +45,7 @@
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   /* ---------- state ---------- */
-  var state = { step: 1, maxReached: 1, count: 1, date: "", viewY: 0, viewM: 0, ref: "", done: false, lastUrl: "", lastMsg: "" };
+  var state = { step: 1, maxReached: 1, count: 1, mixer: "", date: "", viewY: 0, viewM: 0, ref: "", done: false, lastUrl: "", lastMsg: "" };
 
   function newRef() {
     var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", s = "";
@@ -112,11 +113,23 @@
   function svcInfo() { return SVC[svc()] || null; }
   function needsDelivery() { var s = svc(); return s === "rental" || s === "rto" || s === "buy"; }
   function asapOn() { return svc() === "emergency" && isOn("asap"); }
+  /* the mixer the customer picked (only for a single-mixer rental), or null for any free one */
+  function pickOn() { return svc() === "rental" && state.count === 1 && MIXERS.length > 0; }
+  function chosenMixer() {
+    if (!pickOn() || !state.mixer) return null;
+    return MIXERS.filter(function (m) { return m.id === state.mixer; })[0] || null;
+  }
+  function mixerText() {
+    if (!pickOn()) return "";
+    var m = chosenMixer();
+    return m ? m.name : "Any available mixer";
+  }
 
   /* ---------- text builders ---------- */
   function details() {
     var s = svc(), parts = [];
     if (s === "rental" || s === "rto" || s === "buy") parts.push(state.count + (state.count === 1 ? " mixer" : " mixers"));
+    if (mixerText()) parts.push(mixerText());
     if (s === "rental" && radio("dur")) parts.push(radio("dur"));
     if ((s === "rental" || s === "rto" || s === "buy") && checks("build").length) parts.push(checks("build").join(", "));
     if ((s === "service" || s === "repair" || s === "emergency") && radio("whose")) parts.push(radio("whose"));
@@ -164,6 +177,7 @@
 
     head("Details");
     if (s === "rental" || s === "rto" || s === "buy") row(s === "buy" ? "Mixers to buy" : "Mixers", String(state.count));
+    if (mixerText()) row("Mixer", mixerText());
     if (s === "rental") row("Rental length", radio("dur"));
     if (s === "rental" || s === "rto" || s === "buy") row("What I'm building", checks("build").join(", "));
     if (s === "service" || s === "repair" || s === "emergency") row("Mixer", radio("whose"));
@@ -235,7 +249,7 @@
           else fields[el.name] = el.checked;
         } else fields[el.name] = el.value;
       });
-      localStorage.setItem(STORE, JSON.stringify({ fields: fields, date: state.date, count: state.count, step: state.step, maxReached: state.maxReached, ref: state.ref, viewY: state.viewY, viewM: state.viewM }));
+      localStorage.setItem(STORE, JSON.stringify({ fields: fields, date: state.date, count: state.count, mixer: state.mixer, step: state.step, maxReached: state.maxReached, ref: state.ref, viewY: state.viewY, viewM: state.viewM }));
     } catch (e) { /* storage blocked: carry on without saving */ }
   }
   function load() {
@@ -279,12 +293,18 @@
     if (asapRow) asapRow.hidden = s !== "emergency";
     var addrOpt = $("#addr-opt");
     if (addrOpt) addrOpt.hidden = s !== "asphalt";
-    if (calKey) calKey.textContent = (s === "rental" ? "Sundays, public holidays & fully booked days closed" : "Sundays & public holidays closed") + " \u00b7 Earliest: " + (s === "emergency" ? "today" : "tomorrow");
+    renderCalKey();
     /* a chosen date that is no longer allowed (e.g. today after leaving emergency) is cleared */
     if (state.date && !dayAllowed(fromKey(state.date))) state.date = "";
     applyAsap();
     renderEstimate();
     renderCal();
+  }
+  function renderCalKey() {
+    if (!calKey) return;
+    var s = svc(), m = chosenMixer();
+    calKey.textContent = (s === "rental" ? (m ? "Sundays, public holidays & days " + m.name + " is booked are closed" : "Sundays, public holidays & fully booked days closed") : "Sundays & public holidays closed") +
+      " \u00b7 Earliest: " + (s === "emergency" ? "today" : "tomorrow");
   }
   function applyAsap() {
     var pick = $("#when-pick");
@@ -302,13 +322,18 @@
   }
 
   /* ---------- calendar ---------- */
+  /* rental days are closed when the chosen mixer is booked, or (no choice) when every mixer is */
+  function takenOn(k) {
+    var m = chosenMixer();
+    return m ? !!m.booked[k] : !!FULL[k];
+  }
   function dayAllowed(d) {
     var t = today();
     if (d < t) return false;
     if (+d === +t && svc() !== "emergency") return false;
     if (d.getDay() === 0) return false;
     if (holidayName(d)) return false;
-    if (svc() === "rental" && FULL[key(d)]) return false;
+    if (svc() === "rental" && takenOn(key(d))) return false;
     if (d > addDays(t, MAX_DAYS)) return false;
     return true;
   }
@@ -333,10 +358,11 @@
       var d = new Date(state.viewY, state.viewM, dnum);
       var k = key(d), hol = holidayName(d), ok = dayAllowed(d);
       var cls = "cal-day" + (+d === +t ? " today" : "") + (state.date === k ? " sel" : "");
-      var full = !hol && d.getDay() !== 0 && svc() === "rental" && FULL[k];
-      var label = longDate(d) + (hol ? ", " + hol + ", closed" : (d.getDay() === 0 ? ", closed" : (full ? ", fully booked" : (!ok ? ", not available" : ""))));
+      var full = !hol && d.getDay() !== 0 && svc() === "rental" && takenOn(k);
+      var cm = chosenMixer(), fullTxt = cm ? cm.name + " is booked" : "Fully booked";
+      var label = longDate(d) + (hol ? ", " + hol + ", closed" : (d.getDay() === 0 ? ", closed" : (full ? ", " + fullTxt.toLowerCase() : (!ok ? ", not available" : ""))));
       html += '<button type="button" class="' + cls + '" data-day="' + k + '"' + (ok ? "" : " disabled") +
-        (hol ? ' title="' + hol + '"' : (full ? ' title="Fully booked"' : "")) + ' aria-label="' + label + '"' + (state.date === k ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" + dnum + "</button>";
+        (hol ? ' title="' + hol + '"' : (full ? ' title="' + esc(fullTxt) + '"' : "")) + ' aria-label="' + label + '"' + (state.date === k ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" + dnum + "</button>";
     }
     calGrid.innerHTML = html;
   }
@@ -360,8 +386,50 @@
     if (cMinus) cMinus.disabled = state.count <= 1;
     if (cPlus) cPlus.disabled = state.count >= 5;
   }
-  if (cMinus) cMinus.addEventListener("click", function () { state.count = Math.max(1, state.count - 1); renderCount(); update(); });
-  if (cPlus) cPlus.addEventListener("click", function () { state.count = Math.min(5, state.count + 1); renderCount(); update(); });
+  if (cMinus) cMinus.addEventListener("click", function () { state.count = Math.max(1, state.count - 1); renderCount(); renderMixers(); update(); });
+  if (cPlus) cPlus.addEventListener("click", function () { state.count = Math.min(5, state.count + 1); renderCount(); renderMixers(); update(); });
+
+  /* ---------- mixer choice ---------- */
+  var mxPick = $("#mx-pick"), mxChips = $("#mx-chips");
+  function nextFree(m) {
+    var t = today();
+    for (var i = 1; i <= MAX_DAYS; i++) {
+      var d = addDays(t, i), k = key(d);
+      if (d.getDay() === 0 || holidayName(d)) continue;
+      if (m ? !m.booked[k] : !FULL[k]) return d;
+    }
+    return null;
+  }
+  function freeText(m) {
+    var d = nextFree(m);
+    if (!d) return "Booked up for now";
+    var tmr = addDays(today(), 1);
+    if (+d === +tmr) return "Free from tomorrow";
+    return "Free from " + DAYS[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3);
+  }
+  function renderMixers() {
+    if (!mxPick || !mxChips) return;
+    var on = pickOn();
+    mxPick.hidden = !on;
+    if (!on) { if (state.mixer && !MIXERS.length) state.mixer = ""; renderCalKey(); return; }
+    if (state.mixer && !chosenMixer()) state.mixer = "";
+    var opts = [{ id: "", name: "Any available mixer", sub: freeText(null) }].concat(MIXERS.map(function (m) { return { id: m.id, name: m.name, sub: freeText(m) }; }));
+    mxChips.innerHTML = opts.map(function (o) {
+      return '<label class="chip mx-chip"><input type="radio" name="mixer" value="' + esc(o.id) + '"' + (state.mixer === o.id ? " checked" : "") +
+        '><span><b>' + esc(o.name) + "</b><small>" + esc(o.sub) + "</small></span></label>";
+    }).join("");
+    renderCalKey();
+  }
+  function setMixer(id) {
+    state.mixer = id || "";
+    renderCalKey();
+    if (state.date && !dayAllowed(fromKey(state.date))) {
+      state.date = "";
+      var m = chosenMixer();
+      if (errEl) errEl.textContent = (m ? m.name : "That mixer") + " is already booked on the day you picked, so please choose another date.";
+    }
+    renderCal();
+  }
 
   /* ---------- summary ---------- */
   function setSum(id, text) {
@@ -587,7 +655,8 @@
   var newBtn = $("#done-new");
   if (newBtn) newBtn.addEventListener("click", function () {
     form.reset();
-    state = { step: 1, maxReached: 1, count: 1, date: "", viewY: 0, viewM: 0, ref: newRef(), done: false };
+    state = { step: 1, maxReached: 1, count: 1, mixer: "", date: "", viewY: 0, viewM: 0, ref: newRef(), done: false };
+    renderMixers();
     clearStore();
     renderCount();
     applyService();
@@ -604,10 +673,12 @@
     var t = e.target;
     if (t.name === "svc") {
       applyService();
+      renderMixers();
       clearErr();
       if (state.step === 1) setTimeout(function () { if (state.step === 1 && svc()) go(2); }, 180);
     }
     if (t.name === "asap") applyAsap();
+    if (t.name === "mixer") setMixer(t.value);
     if (t.name === "parish") renderEstimate();
     if (t.name === "agree") { var r = $("#agree-row"); if (r) r.classList.remove("bad"); }
     if (t.name === "win" || t.name === "dur" || t.name === "whose") { if (errEl) errEl.textContent = ""; }
@@ -625,6 +696,7 @@
     applyFields(saved.fields);
     state.date = saved.date || "";
     state.count = Math.max(1, Math.min(5, parseInt(saved.count, 10) || 1));
+    state.mixer = typeof saved.mixer === "string" ? saved.mixer : "";
     state.step = Math.max(1, Math.min(6, parseInt(saved.step, 10) || 1));
     state.maxReached = Math.max(state.step, Math.min(6, parseInt(saved.maxReached, 10) || 1));
     state.viewY = saved.viewY || 0;
@@ -662,13 +734,15 @@
   if (window.outramLive) {
     window.outramLive().then(function (live) {
       FULL = live.fullDates || {};
-      if (!Object.keys(FULL).length) return;
+      MIXERS = live.mixers || [];
+      renderMixers();
+      if (!Object.keys(FULL).length && !MIXERS.length) return;
       if (state.date && !dayAllowed(fromKey(state.date))) {
         state.date = "";
         if (state.step === 3 && errEl) errEl.textContent = "That day just filled up. Please pick another date.";
-        update();
       }
       renderCal();
+      update();
       if (state.step === 6) renderReview();
     });
   }
