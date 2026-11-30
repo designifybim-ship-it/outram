@@ -466,3 +466,10 @@ mark.em-fill{background:#FFF0B8;color:#5a4200;border-radius:4px;padding:0 3px;fo
 /* pre-printed paper: leave room for the printed letterhead */
 .lt-page.lth-none{padding-top:170px}
 #print .lt-print .lt-page.lth-none{padding-top:45mm}
+
+/* saved letters: icon buttons */
+.lt-ma{align-items:center}
+.lt-ma .btn.ib{width:40px;height:40px;padding:0;justify-content:center;flex:0 0 40px}
+.lt-ma .btn.ib svg{width:19px;height:19px}
+.lt-ma .btn.ib.del:hover{background:#fdecea;border-color:#e5a29b;color:#b3261e}
+.lt-ma .btn{min-height:40px}

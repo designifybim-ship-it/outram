@@ -256,7 +256,7 @@
         const X = ctxOf(d);
         return `<div class="lt-mrow"><button class="lt-mth ${d.kind}" onclick="LT.edit('${d.id}')" aria-label="Open ${h(d.name)}"><div class="lt-sc" data-w="${PAGE_W[d.kind]}">${paperHTML(d, "thumb")}</div></button>
         <div class="lt-mi"><b>${h(d.name)}</b><span>${d.kind === "email" ? "Email" : "Letter"}${X.c ? " · " + h(X.c.name) : ""} · Saved ${fd((d.updated || "").slice(0, 10))}</span></div>
-        <div class="lt-ma"><button class="btn sm y" onclick="LT.edit('${d.id}')">Edit</button>${d.kind === "letter" ? `<button class="btn sm" onclick="LT.printSaved('${d.id}')">Print</button>` : `<button class="btn sm" onclick="LT.copySaved('${d.id}')">Copy HTML</button>`}<button class="btn sm" onclick="LT.dupSaved('${d.id}')">Duplicate</button><button class="btn sm" onclick="LT.delSaved('${d.id}')">Delete</button></div></div>`;
+        <div class="lt-ma"><button class="btn sm y" onclick="LT.edit('${d.id}')">Edit</button>${d.kind === "letter" ? `<button class="btn sm ib" title="Print" aria-label="Print" onclick="LT.printSaved('${d.id}')">${I.print}</button>` : `<button class="btn sm ib" title="Copy" aria-label="Copy" onclick="LT.copySaved('${d.id}')">${I.copy}</button>`}<button class="btn sm ib" title="Make a copy" aria-label="Make a copy" onclick="LT.dupSaved('${d.id}')">${I.dup}</button><button class="btn sm ib del" title="Delete" aria-label="Delete" onclick="LT.delSaved('${d.id}')">${I.del}</button></div></div>`;
       }).join("")}</div>` : emptyBox("invoice", "Nothing saved yet. Pick a template, fill it in and tap Save.", `<button class="btn sm y" onclick="LT.go({tab:'tpl'})">See templates</button>`);
       $("#main").innerHTML = hh; LT.fitThumbs(); return;
     }
