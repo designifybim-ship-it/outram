@@ -696,6 +696,11 @@
           say(r === "already" ? "You're already on the list. Thanks!" : "Almost done! Check your inbox and tap the button in our email to confirm.", "ok");
           btn.disabled = false; return;
         }
+        if (r === "check") {
+          var fin = "https://outramsolutions.us7.list-manage.com/subscribe/post?u=3e9d039938be69247fa77a8da&id=d3de9317ae&f_id=002ea0e0f0&EMAIL=" + encodeURIComponent(email);
+          if (msg) { msg.className = "ml-msg ok"; msg.innerHTML = 'One quick check: <a href="' + fin + '" target="_blank" rel="noopener">tap here to finish signing up</a>.'; }
+          btn.disabled = false; return;
+        }
         firebaseSave(email);
       });
     });
@@ -722,7 +727,7 @@
       function finish(r) { if (done) return; done = true; clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); resolve(r); }
       window[cb] = function (d) {
         var msg = String((d && d.msg) || "").toLowerCase();
-        finish(d && d.result === "success" ? "ok" : msg.indexOf("already subscribed") > -1 ? "already" : "fail");
+        finish(d && d.result === "success" ? "ok" : msg.indexOf("already subscribed") > -1 ? "already" : (d && d.result === "redirect") || msg.indexOf("captcha") > -1 ? "check" : "fail");
       };
       sc.onerror = function () { finish("fail"); };
       sc.src = "https://outramsolutions.us7.list-manage.com/subscribe/post-json?u=3e9d039938be69247fa77a8da&id=d3de9317ae&f_id=002ea0e0f0" +
