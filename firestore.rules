@@ -6,7 +6,7 @@ service cloud.firestore {
 
     function isOwner() {
       return request.auth != null
-        && request.auth.uid in ['PASTE_IJARIAH_UID', 'PASTE_ARIEL_UID'];
+        && request.auth.uid in ['XLuFKaWFqnhHuxRJziqsnk1EsYi2', 'J5L5kv6oAQhHDMXp3lV7raQn1Ph1'];
     }
 
     // Private business data: customers, bookings, invoices, payments, expenses, settings.
