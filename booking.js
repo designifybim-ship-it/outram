@@ -114,7 +114,7 @@
   function needsDelivery() { var s = svc(); return s === "rental" || s === "rto" || s === "buy"; }
   function asapOn() { return svc() === "emergency" && isOn("asap"); }
   /* the mixer the customer picked (only for a single-mixer rental), or null for any free one */
-  function pickOn() { return svc() === "rental" && state.count === 1 && MIXERS.length > 0; }
+  function pickOn() { return false; } /* every mixer is the same MT-480, so customers don't pick one */
   function chosenMixer() {
     if (!pickOn() || !state.mixer) return null;
     return MIXERS.filter(function (m) { return m.id === state.mixer; })[0] || null;
@@ -177,7 +177,7 @@
 
     head("Details");
     if (s === "rental" || s === "rto" || s === "buy") row(s === "buy" ? "Mixers to buy" : "Mixers", String(state.count));
-    if (mixerText()) { var cmx = chosenMixer(); row("Mixer", mixerText() + (cmx && cmx.price ? " ($" + cmx.price + " a day on the website)" : "")); }
+    if (mixerText()) { var cmx = chosenMixer(); row("Mixer", mixerText() + (cmx && cmx.price ? " ($" + cmx.price + " a day" + (cmx.week ? ", $" + cmx.week + " a week" : "") + ")" : "")); }
     if (s === "rental") row("Rental length", radio("dur"));
     if (s === "rental" || s === "rto" || s === "buy") row("What I'm building", checks("build").join(", "));
     if (s === "service" || s === "repair" || s === "emergency") row("Mixer", radio("whose"));

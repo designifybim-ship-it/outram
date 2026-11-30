@@ -61,11 +61,19 @@
   /* ---------- More dropdown ---------- */
   var moreBtn = $(".more-btn");
   var moreMenu = moreBtn ? doc.getElementById(moreBtn.getAttribute("aria-controls")) : null;
+  function placeMore() {
+    var hd = $(".site-header");
+    if (!hd || !moreMenu) return;
+    moreMenu.style.top = window.matchMedia("(min-width:901px)").matches ? Math.max(0, hd.getBoundingClientRect().bottom) + "px" : "";
+  }
+  window.addEventListener("scroll", function () { if (moreMenu && moreMenu.classList.contains("open")) placeMore(); }, { passive: true });
+  window.addEventListener("resize", placeMore);
   function setMore(open) {
     if (!moreBtn || !moreMenu) return;
     moreBtn.setAttribute("aria-expanded", String(open));
     clearTimeout(moreMenu._t);
     if (open) {
+      placeMore();
       moreMenu.hidden = false;
       moreMenu.getBoundingClientRect();
       moreMenu.classList.add("open");
@@ -431,7 +439,7 @@
     photo: function (m) {
       return mxOkImg(m.photo) ? '<img class="mx-img" src="' + mxEsc(m.photo) + '" alt="' + mxEsc(m.name) + '" loading="lazy">' : '<div class="mx-img none">' + MX_ICON + "</div>";
     },
-    price: function (m) { return m.price ? "$" + (Math.round(m.price * 100) / 100).toLocaleString("en-US") + " <span>a day</span>" : '<span class="ask">Ask for the rate</span>'; },
+    price: function (m) { var f = function (n) { return "$" + (Math.round(n * 100) / 100).toLocaleString("en-US"); }; return m.price ? f(m.price) + " <span>a day</span>" + (m.week ? '<em class="mx-week">' + f(m.week) + " a week</em>" : "") : '<span class="ask">Ask for the rate</span>'; },
     esc: mxEsc,
     view: function () { try { return localStorage.getItem(MXV) === "list" ? "list" : "grid"; } catch (e) { return "grid"; } },
     setView: function (v) { try { localStorage.setItem(MXV, v); } catch (e) { /* ignore */ } },
@@ -498,8 +506,8 @@
         .sort(function (a, b) { return (a.status === "Reserved") - (b.status === "Reserved") || (b.created || "").localeCompare(a.created || ""); });
     };
     /* shown before the dashboard is connected, or if it has no mixers yet */
-    X.fallbackRent = { name: "MT-480 concrete mixer", model: "2-bag drum, 9 HP diesel", photo: "/img/mt480.jpg",
-      desc: "Heavy-duty mixer for driveways, slabs, foundations and repairs. Delivered with a full tank, from $80.", free: "Delivered island-wide, Monday to Saturday" };
+    X.fallbackRent = { name: "MT-480 concrete mixer", model: "2-bag drum, 9 HP diesel", photo: "/img/mt480.jpg", price: 80, week: 400,
+      desc: "Heavy-duty mixer for driveways, slabs, foundations and repairs. Delivered with a full tank. Delivery from $80.", free: "Delivered island-wide, Monday to Saturday" };
   })(window.outramMx);
 
   /* ---------- Rent page: choose your mixer ---------- */
@@ -529,9 +537,9 @@
         if (c) c.textContent = String(omData[b.getAttribute("data-om")].length || "");
       });
       if (omOn === "rent") {
-        omGrid.innerHTML = omData.rent.length ? omData.rent.map(X.rentCard).join("") : X.rentCard(X.fallbackRent);
-        omGrid.classList.toggle("solo", !omData.rent.length);
-        if (omNote) omNote.innerHTML = 'Pick a mixer and tap Enquire. We confirm the dates and price with you. <a href="/rent">More about renting &rsaquo;</a>';
+        omGrid.innerHTML = X.rentCard(X.fallbackRent);
+        omGrid.classList.add("solo");
+        if (omNote) omNote.innerHTML = 'All our mixers are the same MT-480. Tap Enquire and we confirm your dates. <a href="/rent">More about renting &rsaquo;</a>';
       } else {
         omGrid.classList.remove("solo");
         omGrid.innerHTML = omData.sale.length ? omData.sale.map(X.saleCard).join("") :
