@@ -693,7 +693,7 @@
         if (r === "ok" || r === "already") {
           form.reset(); store("outram-ml", "1");
           if (window.outramTrack) window.outramTrack("subscribe");
-          say(r === "already" ? "You're already on the list. Thanks!" : "You're on the list! Check your inbox for a welcome email from Outram.", "ok");
+          say(r === "already" ? "You're already on the list. Thanks!" : "Almost done! Check your inbox and tap the button in our email to confirm.", "ok");
           btn.disabled = false; return;
         }
         firebaseSave(email);
