@@ -115,7 +115,9 @@
     }
     return "";
   }
+  const FIXEDF = ["Business name", "Your name", "Business phone", "Business email", "Business address", "Website", "TIN", "Bank details", "Cash payments"];
   function val(doc, name, X) {
+    if (FIXEDF.includes(name)) return auto(name, X || ctxOf(doc));
     const v = (doc.vals || {})[name];
     if (v != null && String(v).trim() !== "") return String(v);
     return auto(name, X || ctxOf(doc));
@@ -199,7 +201,13 @@
     }
     if (d.head === "none") return "";
     const contact = `<div class="lt-contact">${h(s.address)}<br>${h(s.phone)} · ${h(s.email)}<br>${h(s.website || "")}</div>`;
-    if (d.head === "line") return `<div class="lt-head line"><div class="lt-logo sm">${uLogo()}</div>${contact}</div><div class="lt-rule" style="background:${h(d.accent || "#FFC000")}"></div>`;
+    const oneLine = `${h(s.address)} · ${h(s.phone)} · ${h(s.email)}${s.website ? " · " + h(s.website) : ""}`;
+    if (d.head === "centre") return `<div class="lt-head centre"><div class="lt-logo">${uLogo()}</div><div class="lt-contact">${oneLine}</div></div><div class="lt-rule" style="background:var(--acc,#FFC000)"></div>`;
+    if (d.head === "band") return `<div class="lt-head band"><div class="lt-logo sm">${d.ink === "bw" ? uLogo() : uLogoOnDark()}</div>${contact}</div><div class="lt-bandstrip"></div>`;
+    if (d.head === "yellow") return `<div class="lt-head yband"><div class="lt-logo sm">${uLogo()}</div>${contact}</div><div class="lt-gap"></div>`;
+    if (d.head === "side") return `<div class="lt-sidebar"></div><div class="lt-head sidest"><div class="lt-logo">${uLogo()}</div>${contact}</div><div class="lt-gap"></div>`;
+    if (d.head === "minimal") return `<div class="lt-head minimal"><div class="lt-logo xs">${uLogo()}</div><div class="lt-contact">${oneLine}</div></div><div class="lt-rule k"></div>`;
+    if (d.head === "line") return `<div class="lt-head line"><div class="lt-logo sm">${uLogo()}</div>${contact}</div><div class="lt-rule" style="background:var(--acc,#FFC000)"></div>`;
     return `<div class="lt-head"><div class="lt-pat"></div><div class="lt-logo">${uLogo()}</div>${contact}</div><div class="lt-bar"></div>`;
   }
   function footHTML(doc, mode) {
@@ -208,22 +216,24 @@
       return `<div class="lt-efoot"><b>${h(s.business)}</b><br>${h(s.address)} · ${h(s.phone)}<br><a>${h(s.website)}</a><br><span class="lt-unsub">You're getting this email because you signed up at ${h(s.website)}. <u>Unsubscribe</u></span></div>`;
     }
     if (d.head === "none") return "";
+    if (["centre", "side", "minimal"].includes(d.head)) return `<div class="lt-foot2"><b>${h(s.business)}</b> · ${h(s.phone)} · ${h(s.email)}${s.tin ? " · TIN " + h(s.tin) : ""}</div>`;
     return `<div class="lt-foot"><span class="sl">We bring the mixer. You build the dream.</span><span>${h(s.phone)}</span><span>${h(s.website || "")}</span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
   }
   /* logo for dark email header */
   function uLogoOnDark() { return uLogo().replace(/#151515/gi, "#ffffff").replace(/#000000/gi, "#ffffff"); }
+  const LHEADS = [["bar", "Classic"], ["line", "Simple"], ["centre", "Centred"], ["band", "Black band"], ["yellow", "Yellow band"], ["side", "Side stripe"], ["minimal", "Minimal"], ["none", "No letterhead"]];
   function paperHTML(doc, mode, opts = {}) {
     const X = ctxOf(doc), d = doc.design || {};
     const blocks = doc.blocks.map((b) => mode === "edit"
       ? `<div class="lb lb-${b.t}${ed && ed.sel === b.id ? " sel" : ""}" data-id="${b.id}">${blockHTML(b, doc, X, mode)}${blockTools(b)}</div>`
       : `<div class="lb-o lb-${b.t}">${blockHTML(b, doc, X, mode)}</div>`).join("");
-    const font = d.font === "Georgia" ? "Georgia,'Times New Roman',serif" : d.font === "Montserrat" ? "Montserrat,Poppins,sans-serif" : "Poppins,system-ui,sans-serif";
-    const style = `--acc:${h(d.accent || "#FFC000")};font-family:${font};`;
+    const font = "Poppins,system-ui,sans-serif";
+    const style = `--acc:${doc.kind === "letter" && d.ink === "bw" ? "#151515" : h(d.accent || "#FFC000")};font-family:${font};`;
     if (doc.kind === "email") {
       const pre = opts.pre ? `<div class="lt-pre"><b>${fillStr(doc.subject, doc, X, "text") ? h(fillStr(doc.subject, doc, X, "text")) : ""}</b><span>${h(fillStr(doc.preheader, doc, X, "text"))}</span></div>` : "";
       return `<div class="lt-email${opts.mobile ? " mob" : ""}" style="${style}background:${h(d.bg || "#F4F1EA")}">${pre}<div class="lt-ecard">${headHTML(doc, X, mode)}<div class="lt-ebody">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div></div>`;
     }
-    return `<div class="lt-page" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
+    return `<div class="lt-page${d.ink === "bw" ? " bw" : ""} lh-${h(d.head || "bar")}" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
   }
   const addBar = () => `<button class="lt-addbar" type="button" data-act="openadd">${I.plus} Add a block</button>`;
   function blockTools(b) {
@@ -536,11 +546,11 @@
       const d = doc.design;
       const sw = (k, list) => list.map(([v, n]) => `<button class="lp-sw" data-act="des" data-k="${k}" data-v="${v}" aria-pressed="${(d[k] || list[0][0]) === v}" title="${n}" style="background:${v}"></button>`).join("");
       el.innerHTML = head("Design", "Changes the look of this " + doc.kind + " only.") + `<div class="lp-des">
-        ${doc.kind === "letter" ? `<h4>Letterhead</h4><div class="lp-opts">${[["bar", "Full"], ["line", "Simple"], ["none", "None (pre-printed paper)"]].map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "bar") === v}">${n}</button>`).join("")}</div>`
+        ${doc.kind === "letter" ? `<h4>Print in</h4><div class="lp-ink">${[["colour", "Colour"], ["bw", "Black only"]].map(([v, n]) => `<button data-act="des" data-k="ink" data-v="${v}" aria-pressed="${(d.ink || "colour") === v}"><i class="ink-${v}"></i>${n}</button>`).join("")}</div><p class="lp-tip">Black only saves ink and looks clean on any printer.</p>
+          <h4>Letterhead</h4><div class="lp-lh">${LHEADS.map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "bar") === v}"><span class="lh-th"><span class="lh-sc">${v === "none" ? `<span class="lh-none">Blank top for paper that already has your letterhead</span>` : paperHTML({ kind: "letter", blocks: [], design: Object.assign({}, d, { head: v }) }, "thumb")}</span></span><b>${n}</b></button>`).join("")}</div>`
           : `<h4>Header</h4><div class="lp-opts">${[["black", "Black"], ["white", "White"]].map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "black") === v}">${n}</button>`).join("")}</div>
              <h4>Background</h4><div class="lp-sws">${sw("bg", [["#F4F1EA", "Warm grey"], ["#FFFFFF", "White"], ["#FFF6D6", "Soft yellow"], ["#151515", "Black"]])}</div>`}
-        <h4>Accent colour</h4><div class="lp-sws">${sw("accent", [["#FFC000", "Outram yellow"], ["#E5A200", "Deep gold"], ["#151515", "Black"]])}</div>
-        <h4>Font</h4><div class="lp-opts">${["Poppins", "Montserrat", "Georgia"].map((f) => `<button data-act="des" data-k="font" data-v="${f}" aria-pressed="${(d.font || "Poppins") === f}" style="font-family:${f === "Georgia" ? "Georgia,serif" : f}">${f === "Georgia" ? "Georgia (formal)" : f}</button>`).join("")}</div>
+        ${doc.kind === "letter" && d.ink === "bw" ? "" : `<h4>Accent colour</h4><div class="lp-sws">${sw("accent", [["#FFC000", "Outram yellow"], ["#E5A200", "Deep gold"], ["#151515", "Black"]])}</div>`}
         ${doc.kind === "email" ? `<h4>Inbox details</h4><label class="lp-f"><span>Subject line</span><input data-act="meta" data-k="subject" value="${h(doc.subject || "")}"></label><label class="lp-f"><span>Preview text</span><input data-act="meta" data-k="preheader" value="${h(doc.preheader || "")}"></label>` : ""}
       </div>`;
     }
@@ -645,7 +655,7 @@
   }
   function emailHTML(doc) {
     const X = ctxOf(doc), s = DB.settings, d = doc.design || {}, acc = d.accent || "#FFC000";
-    const font = d.font === "Georgia" ? "Georgia,'Times New Roman',serif" : "Arial,Helvetica,sans-serif";
+    const font = "Poppins,Arial,Helvetica,sans-serif";
     const F = (x) => fillStr(x, doc, X, "mc");
     const al = (b) => b.align === "c" ? "center" : b.align === "r" ? "right" : "left";
     const rows = doc.blocks.map((b) => {
