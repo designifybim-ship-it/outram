@@ -233,7 +233,7 @@
       const pre = opts.pre ? `<div class="lt-pre"><b>${fillStr(doc.subject, doc, X, "text") ? h(fillStr(doc.subject, doc, X, "text")) : ""}</b><span>${h(fillStr(doc.preheader, doc, X, "text"))}</span></div>` : "";
       return `<div class="lt-email${opts.mobile ? " mob" : ""}" style="${style}background:${h(d.bg || "#F4F1EA")}">${pre}<div class="lt-ecard">${headHTML(doc, X, mode)}<div class="lt-ebody">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div></div>`;
     }
-    return `<div class="lt-page${d.ink === "bw" ? " bw" : ""} lh-${h(d.head || "bar")}" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
+    return `<div class="lt-page${d.ink === "bw" ? " bw" : ""} lth-${h(d.head || "bar")}" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
   }
   const addBar = () => `<button class="lt-addbar" type="button" data-act="openadd">${I.plus} Add a block</button>`;
   function blockTools(b) {
@@ -547,7 +547,7 @@
       const sw = (k, list) => list.map(([v, n]) => `<button class="lp-sw" data-act="des" data-k="${k}" data-v="${v}" aria-pressed="${(d[k] || list[0][0]) === v}" title="${n}" style="background:${v}"></button>`).join("");
       el.innerHTML = head("Design", "Changes the look of this " + doc.kind + " only.") + `<div class="lp-des">
         ${doc.kind === "letter" ? `<h4>Print in</h4><div class="lp-ink">${[["colour", "Colour"], ["bw", "Black only"]].map(([v, n]) => `<button data-act="des" data-k="ink" data-v="${v}" aria-pressed="${(d.ink || "colour") === v}"><i class="ink-${v}"></i>${n}</button>`).join("")}</div><p class="lp-tip">Black only saves ink and looks clean on any printer.</p>
-          <h4>Letterhead</h4><div class="lp-lh">${LHEADS.map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "bar") === v}"><span class="lh-th"><span class="lh-sc">${v === "none" ? `<span class="lh-none">Blank top for paper that already has your letterhead</span>` : paperHTML({ kind: "letter", blocks: [], design: Object.assign({}, d, { head: v }) }, "thumb")}</span></span><b>${n}</b></button>`).join("")}</div>`
+          <h4>Letterhead</h4><div class="lp-lh">${LHEADS.map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "bar") === v}"><span class="lh-th"><span class="lh-sc">${v === "none" ? `<span class="lh-blank">Blank top for paper that already has your letterhead</span>` : paperHTML({ kind: "letter", blocks: [], design: Object.assign({}, d, { head: v }) }, "thumb")}</span></span><b>${n}</b></button>`).join("")}</div>`
           : `<h4>Header</h4><div class="lp-opts">${[["black", "Black"], ["white", "White"]].map(([v, n]) => `<button data-act="des" data-k="head" data-v="${v}" aria-pressed="${(d.head || "black") === v}">${n}</button>`).join("")}</div>
              <h4>Background</h4><div class="lp-sws">${sw("bg", [["#F4F1EA", "Warm grey"], ["#FFFFFF", "White"], ["#FFF6D6", "Soft yellow"], ["#151515", "Black"]])}</div>`}
         ${doc.kind === "letter" && d.ink === "bw" ? "" : `<h4>Accent colour</h4><div class="lp-sws">${sw("accent", [["#FFC000", "Outram yellow"], ["#E5A200", "Deep gold"], ["#151515", "Black"]])}</div>`}

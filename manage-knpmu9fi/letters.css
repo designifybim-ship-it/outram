@@ -461,4 +461,8 @@ mark.em-fill{background:#FFF0B8;color:#5a4200;border-radius:4px;padding:0 3px;fo
 .lh-th{display:block;height:62px;overflow:hidden;border-radius:6px;background:#fff;border:1px solid #eee;position:relative}
 .lh-sc{display:block;width:794px;transform:scale(.162);transform-origin:0 0;pointer-events:none}
 .lh-sc .lt-page{min-height:390px;max-height:390px}
-.lh-none{display:flex;align-items:center;justify-content:center;height:380px;padding:0 60px;text-align:center;font-size:44px;color:#999;line-height:1.3;background:#fff}
+.lh-blank{display:flex;align-items:center;justify-content:center;height:380px;padding:0 60px;text-align:center;font-size:44px;color:#999;line-height:1.3;background:#fff}
+
+/* pre-printed paper: leave room for the printed letterhead */
+.lt-page.lth-none{padding-top:170px}
+#print .lt-print .lt-page.lth-none{padding-top:45mm}
