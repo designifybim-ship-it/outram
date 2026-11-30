@@ -76,6 +76,24 @@ td .act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .tw{overflow:auto}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
 .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mix-ph{position:relative}
+.mst{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 12px;border-radius:0 0 12px 12px}
+.mix .sale-ph{border-radius:12px 12px 0 0;margin-bottom:0}
+.mst b{display:block;font-size:15px;line-height:1.2}
+.mst span:not(.mst-i){display:block;font-size:12.5px;opacity:.85;margin-top:1px}
+.mst-i{flex:0 0 34px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.mst-i svg{width:30px;height:30px}
+.mst.mst-free{background:#FFC000;color:#151515}
+.mst.mst-out{background:#151515;color:#fff}
+.mst.mst-out b{color:#FFC000}
+.mst.mst-repair{background:#D93025;color:#fff}
+.mst.mst-repair .mst-i{background:#fff;border-radius:8px}
+.mst.mst-repair .mst-i svg{width:24px;height:24px}
+.mst-tile{flex:0 0 40px;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.mst-tile svg{width:26px;height:26px}
+.mst-tile.mst-free{background:#FFC000}.mst-tile.mst-out{background:#151515}.mst-tile.mst-repair{background:#fff;box-shadow:inset 0 0 0 2px #D93025}
+.mst-word{font-style:normal;font-weight:600;font-size:12.5px;margin-left:6px}
+.mst-word.mst-free{color:#8a6100}.mst-word.mst-out{color:#151515;text-decoration:underline;text-decoration-color:#FFC000;text-decoration-thickness:3px;text-underline-offset:3px}.mst-word.mst-repair{color:#D93025}
 .p-ok{background:#e6f6ec;color:var(--ok)}.p-bad{background:#fdeaea;color:var(--bad)}.p-warn{background:#fff4d6;color:#9a6600}.p-mut{background:#efefef;color:#555}.p-k{background:#151515;color:#FFC000}.p-blue{background:#e8f0fd;color:#2f5fb3}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 .empty svg{width:56px;height:56px;display:block;margin:0 auto 8px}
@@ -387,6 +405,8 @@ function invStatus(d){const t=docTotals(d);if(t.total>0&&t.bal<=0.004)return['Pa
 function docStatus(d){if(d.type==='invoice')return invStatus(d);const s=d.status||'Draft';return[s,{Draft:'p-mut',Sent:'p-blue',Accepted:'p-ok',Declined:'p-bad',Converted:'p-k'}[s]||'p-mut']}
 function bkPill(s){return`<span class="pill ${{'Booked':'p-blue','Out on site':'p-k','Returned':'p-ok','Cancelled':'p-mut'}[s]||'p-mut'}">${esc(s)}</span>`}
 function bkTotal(b){return days(b.start,b.end)*num(b.rate)+num(b.fee)}
+/* mixer status shown as a coloured band (Mixers page) or tile (Home), not a pill */
+function mixStat(m){if(m.inRepair)return{k:'repair',t:'In repair',s:'Not bookable, hidden from the website',i:'repairs-wrench',v:'w'};const cur=DB.bookings.find(b=>b.mixerId===m.id&&b.status==='Out on site');if(cur)return{k:'out',t:'Out on site',s:'Back '+fd(cur.end)+' · '+cname(cur.customerId),i:'delivery',v:'b'};const nb=DB.bookings.filter(b=>b.mixerId===m.id&&b.status==='Booked'&&b.start>=today()).sort((a,b)=>a.start.localeCompare(b.start))[0];return{k:'free',t:'Available',s:nb?'Free until '+fd(addDays(nb.start,-1)):'Free, no bookings yet',i:'included-check',v:'y'}}
 function mixerState(m){if(m.inRepair)return['In repair','p-bad'];const out=DB.bookings.find(b=>b.mixerId===m.id&&b.status==='Out on site');if(out)return['Out on site','p-k'];return['Available','p-ok']}
 function custBalance(id){return DB.docs.filter(d=>d.type==='invoice'&&d.customerId===id).reduce((a,d)=>a+docTotals(d).bal,0)}
 function custBilled(id){return DB.docs.filter(d=>d.type==='invoice'&&d.customerId===id).reduce((a,d)=>a+docTotals(d).total,0)}
@@ -437,7 +457,7 @@ V.home=function(){
  h+=`<div class="grid g2" style="margin-bottom:18px"><div class="card"><h2>${ic('growth-chart')}Money in and out<a class="more" href="#payments">Payments</a></h2>${chart()}<div class="legend"><span><i style="background:linear-gradient(#FFDC5C,#E5A200)"></i>Paid to you</span><span><i style="background:#151515"></i>Expenses</span></div></div>
  <div class="card"><h2>${ic('booking-calendar')}Coming up<a class="more" href="#calendar">Calendar</a></h2>${upcoming.length?`<div class="list">${upcoming.map(b=>{const d=pd(b.start);return`<div class="row"><div class="date-badge"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div class="m"><b>${esc(cname(b.customerId))}</b><span>${esc(mname(b.mixerId))} · ${esc(b.parish||'')} · ${fd(b.start)} to ${fd(b.end)}</span></div>${bkPill(b.status)}<button class="btn sm" onclick="editBooking('${b.id}')">Open</button></div>`}).join('')}</div>`:emptyBox('booking-calendar','No upcoming bookings.')}</div></div>`;
  h+=`<div class="grid g2"><div class="card"><h2>${ic('invoice')}Unpaid invoices<a class="more" href="#docs">All invoices</a></h2>${unpaid.length?`<div class="tw"><table><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="r">Balance</th><th></th></tr>${unpaid.map(d=>{const s=invStatus(d);return`<tr><td class="b">${esc(d.no)}</td><td>${esc(cname(d.customerId))}</td><td><span class="pill ${s[1]}">${d.due?fd(d.due):s[0]}</span></td><td class="r b">${money(docTotals(d).bal)}</td><td><div class="act"><button class="btn sm y" onclick="recordPayment('${d.id}')">Paid</button></div></td></tr>`}).join('')}</table></div>`:emptyBox('included-check','Nothing owed right now.')}</div>
- <div class="card"><h2>${ic('concrete-mixer')}Your mixers<a class="more" href="#mixers">Manage</a></h2>${DB.mixers.length?`<div class="list">${DB.mixers.map(m=>{const s=mixerState(m);const nb=DB.bookings.filter(b=>b.mixerId===m.id&&b.status==='Booked'&&b.start>=t).sort((a,b)=>a.start.localeCompare(b.start))[0];return`<div class="row">${ic('concrete-mixer')}<div class="m"><b>${esc(m.name)}</b><span>${nb?'Next booking '+fd(nb.start)+' · '+esc(cname(nb.customerId)):'No upcoming bookings'}</span></div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join('')}</div>`:emptyBox('concrete-mixer','No mixers added yet.',`<button class="btn sm y" onclick="addMixer()">Add a mixer</button>`)}</div></div>`;
+ <div class="card"><h2>${ic('concrete-mixer')}Your mixers<a class="more" href="#mixers">Manage</a></h2>${DB.mixers.length?`<div class="list">${DB.mixers.map(m=>{const s=mixerState(m);const nb=DB.bookings.filter(b=>b.mixerId===m.id&&b.status==='Booked'&&b.start>=t).sort((a,b)=>a.start.localeCompare(b.start))[0];const st=mixStat(m);return`<div class="row"><span class="mst-tile mst-${st.k}">${ic(st.i,st.v)}</span><div class="m"><b>${esc(m.name)} <em class="mst-word mst-${st.k}">${st.t}</em></b><span>${st.k==='out'?esc(st.s):nb?'Next booking '+fd(nb.start)+' · '+esc(cname(nb.customerId)):st.k==='repair'?'Hidden from the website':'No upcoming bookings'}</span></div></div>`}).join('')}</div>`:emptyBox('concrete-mixer','No mixers added yet.',`<button class="btn sm y" onclick="addMixer()">Add a mixer</button>`)}</div></div>`;
  $('#main').innerHTML=h;
 };
 function chart(){const n=new Date(),ms=[];for(let i=5;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1);ms.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
@@ -476,7 +496,7 @@ V.mixers=function(){
  let h=hdr('Mixers',DB.mixers.length+' mixer'+(DB.mixers.length===1?'':'s')+' in your fleet',`<button class="btn y" onclick="addMixer()">${ic('concrete-mixer','k')}Add mixer</button>`);
  if(DB.mixers.length)h+=`<div class="banner">${ic('info')}<div>Each mixer shows on the website's Rent and Book online pages with its photo, daily price and description, and the calendar there greys out the days it's already booked. Mixers marked <b>In repair</b> are hidden until they're back in service.</div></div>`;
  h+=DB.mixers.length?`<div class="grid g3">${DB.mixers.map(m=>{const s=mixerState(m);const bks=DB.bookings.filter(b=>b.mixerId===m.id&&b.status!=='Cancelled');const nb=bks.filter(b=>b.status==='Booked'&&b.start>=today()).sort((a,b)=>a.start.localeCompare(b.start))[0];const cur=bks.find(b=>b.status==='Out on site');const svc=(m.service||[]);const earned=bks.reduce((a,b)=>a+days(b.start,b.end)*num(b.rate),0);
-  return`<div class="card mix">${m.photo?`<img class="sale-ph" src="${m.photo}" alt="">`:`<div class="sale-ph none">${ic('concrete-mixer')}<span class="meta" style="margin-left:8px">No website photo yet</span></div>`}<div class="hd"><div><b>${esc(m.name)}</b><span class="meta"><b style="display:inline;font-size:inherit;color:var(--ink,#151515)">${money(mixRate(m))} a day</b> · ${esc(m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div><span class="pill ${s[1]}" style="margin-left:auto">${s[0]}</span></div>
+  const st=mixStat(m);return`<div class="card mix mix-${st.k}"><div class="mix-ph">${m.photo?`<img class="sale-ph" src="${m.photo}" alt="">`:`<div class="sale-ph none">${ic('concrete-mixer')}<span class="meta" style="margin-left:8px">No website photo yet</span></div>`}<div class="mst mst-${st.k}"><span class="mst-i">${ic(st.i,st.v)}</span><div><b>${st.t}</b><span>${esc(st.s)}</span></div></div></div><div class="hd"><div><b>${esc(m.name)}</b><span class="meta"><b style="display:inline;font-size:inherit;color:var(--ink,#151515)">${money(mixRate(m))} a day</b> · ${esc(m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div></div>
   <div class="meta">${cur?`With <b>${esc(cname(cur.customerId))}</b> until ${fd(cur.end)} (${esc(cur.parish||'')})`:nb?`Next: ${esc(cname(nb.customerId))} from ${fd(nb.start)}`:'No upcoming bookings'}</div>
   <div class="meta">${bks.length} booking${bks.length===1?'':'s'} · ${money(earned)} in rental · ${svc.length} service record${svc.length===1?'':'s'}${svc.length?', last '+fd(svc[svc.length-1].date):''}</div>
   <div class="acts"><button class="btn sm" onclick="addMixer('${m.id}')">Edit</button><button class="btn sm" onclick="logService('${m.id}')">Log service</button><button class="btn sm" onclick="toggleRepair('${m.id}')">${m.inRepair?'Back in service':'Mark in repair'}</button>${svc.length?`<button class="btn sm" onclick="viewService('${m.id}')">History</button>`:''}</div></div>`}).join('')}</div>`:`<div class="card">${emptyBox('concrete-mixer','Add each mixer you rent out so you can track where it is and when it was last serviced.',`<button class="btn sm y" onclick="addMixer()">Add your first mixer</button>`)}</div>`;
