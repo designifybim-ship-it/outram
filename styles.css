@@ -1654,7 +1654,7 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .mx-tools{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .mx-tools p{margin:0}
 .mx-view{display:inline-flex;gap:2px;padding:3px;border:2px solid var(--line);border-radius:999px;background:#fff}
-.mx-view button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:6px 13px;font:600 13.5px/1.2 inherit;font-family:inherit;color:var(--black);cursor:pointer;transition:background-color .2s,color .2s}
+.mx-view button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;padding:6px 13px;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.2;color:var(--black);cursor:pointer;transition:background-color .2s,color .2s}
 .mx-view button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .mx-view button[aria-pressed="true"]{background:var(--black);color:#fff}
 .mx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -1673,7 +1673,8 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .mx-free{display:flex;align-items:center;gap:8px;margin:2px 0 0;font-size:13.5px;font-weight:600;color:#1E7A38}
 .mx-free .dot{flex:0 0 8px;height:8px;border-radius:50%;background:#2DA44E}
 .mx-body .btn{margin-top:auto;align-self:flex-start}
-.mx-body .mx-free+.btn{margin-top:10px}
+.mx-body .mx-free{margin-bottom:10px}
+.om-bar:has(+ .solo) #om-tools{visibility:hidden}
 /* list view */
 .mx-grid.is-list{grid-template-columns:1fr;gap:16px}
 .is-list .mx-card{flex-direction:row;align-items:stretch}
@@ -1703,3 +1704,22 @@ main>section:last-child{padding-bottom:calc(100px + var(--curve))}
 .mx-pickgrid.is-list .mx-opt .mx-img{aspect-ratio:auto}
 @media (max-width:900px){.mx-grid{grid-template-columns:1fr 1fr}.mx-pickgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.mx-grid{grid-template-columns:1fr}.is-list .mx-img{flex-basis:120px;width:120px;min-height:120px}.rent-mixers{margin-top:60px}}
+/* Home: our mixers, for rent and for sale */
+.om-head{margin-bottom:26px;align-items:end}
+.om-head p a{font-weight:700;white-space:nowrap}
+.om-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.om-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#FFF6D6}
+.om-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;background:none;border-radius:999px;padding:10px 20px;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;color:var(--black);cursor:pointer;transition:background-color .2s,color .2s}
+.om-tabs button[aria-selected="true"]{background:var(--gold);box-shadow:0 2px 8px rgba(229,162,0,.35)}
+.om-tabs .n{min-width:22px;height:22px;border-radius:999px;background:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.om-tabs .n:empty{display:none}
+.mx-tag{align-self:flex-start;margin-bottom:2px}
+.mx-price .ask{font-size:15px;font-weight:700}
+.mx-empty{grid-column:1/-1;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:28px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.mx-empty p{margin:0;max-width:560px}
+.mx-grid.solo{grid-template-columns:1fr}
+.solo .mx-card{flex-direction:row}
+.solo .mx-img{flex:0 0 44%;width:44%;aspect-ratio:auto;min-height:300px}
+.solo .mx-body{padding:28px 30px;justify-content:center}
+.solo .mx-body .btn{margin-top:12px}
+@media (max-width:700px){.solo .mx-card{flex-direction:column}.solo .mx-img{width:100%;flex-basis:auto;aspect-ratio:4/3;min-height:0}.solo .mx-body{padding:20px}}

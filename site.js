@@ -425,13 +425,13 @@
   /* ---------- rental mixers: shared helpers (Rent page and Book online) ---------- */
   var MXV = "outram-mx-view";
   var mxEsc = function (s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var mxOkImg = function (s) { return /^data:image\/(jpeg|png|webp);base64,/.test(s) || /^https:\/\//.test(s); };
+  var mxOkImg = function (s) { return /^data:image\/(jpeg|png|webp);base64,/.test(s) || /^https:\/\//.test(s) || /^\/img\/[\w\-\/]+\.(jpe?g|png|webp)$/.test(s); };
   var MX_ICON = '<svg class="ic xl" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M9 15l-3 5.5M13.2 14l3.2 3.6"/><g class="a-churn"><g transform="rotate(-32 11 9.5)"><path class="y" d="M6.5 4.5h7.5l4.5 3v4l-4.5 3H6.5a2.5 2.5 0 0 1-2.5-2.5v-5a2.5 2.5 0 0 1 2.5-2.5z"/></g></g><g class="a-spin"><circle class="o w" cx="17.8" cy="19.1" r="2.1"/><path class="o" d="M17.8 17.6v3"/></g></svg>';
   window.outramMx = {
     photo: function (m) {
       return mxOkImg(m.photo) ? '<img class="mx-img" src="' + mxEsc(m.photo) + '" alt="' + mxEsc(m.name) + '" loading="lazy">' : '<div class="mx-img none">' + MX_ICON + "</div>";
     },
-    price: function (m) { return m.price ? "$" + (Math.round(m.price * 100) / 100).toLocaleString("en-US") + " <span>a day</span>" : "Ask for the rate"; },
+    price: function (m) { return m.price ? "$" + (Math.round(m.price * 100) / 100).toLocaleString("en-US") + " <span>a day</span>" : '<span class="ask">Ask for the rate</span>'; },
     esc: mxEsc,
     view: function () { try { return localStorage.getItem(MXV) === "list" ? "list" : "grid"; } catch (e) { return "grid"; } },
     setView: function (v) { try { localStorage.setItem(MXV, v); } catch (e) { /* ignore */ } },
@@ -461,36 +461,98 @@
     }
   };
 
+  /* ---------- rental and sale cards ---------- */
+  (function (X) {
+    var DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    X.freeFrom = function (m) {
+      var t = new Date(); t.setHours(12, 0, 0, 0);
+      for (var i = 1; i <= 120; i++) {
+        var d = new Date(t); d.setDate(t.getDate() + i);
+        var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        if (d.getDay() === 0) continue;
+        if (!(m.booked || {})[k]) return i === 1 ? "Free from tomorrow" : "Free from " + DN[d.getDay()] + " " + d.getDate() + " " + MN[d.getMonth()];
+      }
+      return "Booked up for now";
+    };
+    X.rentCard = function (m) {
+      var href = "/booking?svc=rental" + (m.id ? "&mixer=" + encodeURIComponent(m.id) : "") + "#booker";
+      return '<article class="mx-card">' + X.photo(m) +
+        '<div class="mx-body"><div class="mx-top"><h3>' + X.esc(m.name) + '</h3><p class="mx-price">' + X.price(m) + "</p></div>" +
+        (m.model ? '<p class="mx-model">' + X.esc(m.model) + "</p>" : "") +
+        (m.desc ? '<p class="mx-desc">' + X.esc(m.desc) + "</p>" : "") +
+        '<p class="mx-free"><span class="dot"></span>' + X.esc(m.free || X.freeFrom(m)) + "</p>" +
+        '<a class="btn btn-black" href="' + href + '">Enquire</a></div></article>';
+    };
+    X.saleCard = function (l) {
+      var ask = "https://wa.me/12468223288?text=" + encodeURIComponent("Hi Outram, I'm interested in the " + l.title + " you have for sale.");
+      return '<article class="mx-card">' + X.photo({ photo: l.photo, name: l.title }) +
+        '<div class="mx-body">' + (l.status === "Reserved" ? '<span class="tag black mx-tag">Reserved</span>' : "") +
+        '<div class="mx-top"><h3>' + X.esc(l.title) + '</h3><p class="mx-price">' + (l.price ? X.esc(l.price) : '<span class="ask">Message for price</span>') + "</p></div>" +
+        (l.condition ? '<p class="mx-model">' + X.esc(l.condition) + "</p>" : "") +
+        (l.desc ? '<p class="mx-desc">' + X.esc(l.desc) + "</p>" : "") +
+        '<a class="btn btn-black" href="' + ask + '" target="_blank" rel="noopener">Enquire</a></div></article>';
+    };
+    X.forSale = function (live) {
+      return (live.listings || []).filter(function (l) { return l.status !== "Sold" && l.title; })
+        .sort(function (a, b) { return (a.status === "Reserved") - (b.status === "Reserved") || (b.created || "").localeCompare(a.created || ""); });
+    };
+    /* shown before the dashboard is connected, or if it has no mixers yet */
+    X.fallbackRent = { name: "MT-480 concrete mixer", model: "2-bag drum, 9 HP diesel", photo: "/img/mt480.jpg",
+      desc: "Heavy-duty mixer for driveways, slabs, foundations and repairs. Delivered with a full tank, from $80.", free: "Delivered island-wide, Monday to Saturday" };
+  })(window.outramMx);
+
   /* ---------- Rent page: choose your mixer ---------- */
   var rmSec = $("#rent-mixers"), rmGrid = $("#rent-mixer-grid"), rmTools = $("#rent-mixer-tools");
   if (rmSec && rmGrid) {
     window.outramLive().then(function (live) {
       var M = live.mixers || [];
       if (!M.length) return;
-      var X = window.outramMx, full = live.fullDates || {};
-      var DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      var freeFrom = function (m) {
-        var t = new Date(); t.setHours(12, 0, 0, 0);
-        for (var i = 1; i <= 120; i++) {
-          var d = new Date(t); d.setDate(t.getDate() + i);
-          var k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-          if (d.getDay() === 0) continue;
-          if (!m.booked[k]) return i === 1 ? "Free from tomorrow" : "Free from " + DN[d.getDay()] + " " + d.getDate() + " " + MN[d.getMonth()];
-        }
-        return "Booked up for now";
-      };
-      rmGrid.innerHTML = M.map(function (m) {
-        var href = "/booking?svc=rental&mixer=" + encodeURIComponent(m.id) + "#booker";
-        return '<article class="mx-card">' + X.photo(m) +
-          '<div class="mx-body"><div class="mx-top"><h3>' + X.esc(m.name) + '</h3><p class="mx-price">' + X.price(m) + "</p></div>" +
-          (m.model ? '<p class="mx-model">' + X.esc(m.model) + "</p>" : "") +
-          (m.desc ? '<p class="mx-desc">' + X.esc(m.desc) + "</p>" : "") +
-          '<p class="mx-free"><span class="dot"></span>' + freeFrom(m) + "</p>" +
-          '<a class="btn btn-black" href="' + href + '">Enquire</a></div></article>';
-      }).join("");
+      var X = window.outramMx;
+      rmGrid.innerHTML = M.map(X.rentCard).join("");
       if (rmTools) rmTools.appendChild(X.toggle(rmGrid));
       rmSec.hidden = false;
+    });
+  }
+
+  /* ---------- Home page: our mixers, for rent and for sale ---------- */
+  var omSec = $("#our-mixers"), omGrid = $("#om-grid"), omTools = $("#om-tools");
+  if (omSec && omGrid) {
+    var X = window.outramMx, omTabs = $$("[data-om]", omSec), omNote = $("#om-note");
+    var omData = { rent: [], sale: [] }, omOn = "rent";
+    var omRender = function () {
+      omTabs.forEach(function (b) {
+        var on = b.getAttribute("data-om") === omOn;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var c = b.querySelector(".n");
+        if (c) c.textContent = String(omData[b.getAttribute("data-om")].length || "");
+      });
+      if (omOn === "rent") {
+        omGrid.innerHTML = omData.rent.length ? omData.rent.map(X.rentCard).join("") : X.rentCard(X.fallbackRent);
+        omGrid.classList.toggle("solo", !omData.rent.length);
+        if (omNote) omNote.innerHTML = 'Pick a mixer and tap Enquire. We confirm the dates and price with you. <a href="/rent">More about renting &rsaquo;</a>';
+      } else {
+        omGrid.classList.remove("solo");
+        omGrid.innerHTML = omData.sale.length ? omData.sale.map(X.saleCard).join("") :
+          '<div class="mx-empty"><p><b>Nothing listed for sale right now.</b> Used mixers show up here when we have one ready. Want a brand-new MT-480 instead?</p><a class="btn btn-black" href="/buy">Buying a mixer &rsaquo;</a></div>';
+        if (omNote) omNote.innerHTML = 'Tap Enquire to ask about one on WhatsApp, or come and see it at Byde Mill. <a href="/buy">More about buying &rsaquo;</a>';
+      }
+    };
+    omTabs.forEach(function (b) {
+      b.addEventListener("click", function () { omOn = b.getAttribute("data-om"); omRender(); });
+      b.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        var i = omTabs.indexOf(b), n = omTabs[(i + (e.key === "ArrowRight" ? 1 : omTabs.length - 1)) % omTabs.length];
+        n.click(); n.focus();
+      });
+    });
+    if (omTools) omTools.appendChild(X.toggle(omGrid));
+    omRender();
+    window.outramLive().then(function (live) {
+      omData.rent = live.mixers || [];
+      omData.sale = X.forSale(live);
+      omRender();
     });
   }
 
