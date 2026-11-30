@@ -16,11 +16,25 @@
       });
     });
   }
+  /* make the action buttons in a table line up: every row gets the same width for each button position */
+  function align(root) {
+    var cards = window.matchMedia("(max-width:820px), (orientation:landscape) and (max-height:520px)").matches;
+    root.querySelectorAll("table").forEach(function (t) {
+      var acts = t.querySelectorAll("td .act");
+      if (acts.length < 2 && !cards) { acts.forEach(function (a) { Array.prototype.forEach.call(a.children, function (b) { b.style.minWidth = ""; }); }); }
+      acts.forEach(function (a) { Array.prototype.forEach.call(a.children, function (b) { b.style.minWidth = ""; }); });
+      if (cards || acts.length < 2) return;
+      var w = [];
+      acts.forEach(function (a) { Array.prototype.forEach.call(a.children, function (b, i) { if (!b.classList.contains("ph")) w[i] = Math.max(w[i] || 0, b.getBoundingClientRect().width); }); });
+      acts.forEach(function (a) { Array.prototype.forEach.call(a.children, function (b, i) { if (w[i]) b.style.minWidth = Math.ceil(w[i]) + "px"; }); });
+    });
+  }
+  window.addEventListener("resize", function () { ["main", "modal"].forEach(function (id) { var e = document.getElementById(id); if (e) align(e); }); });
   var busy = false;
   var mo = new MutationObserver(function () {
     if (busy) return;
     busy = true;
-    requestAnimationFrame(function () { ["main", "modal"].forEach(function (id) { var e = document.getElementById(id); if (e) label(e); }); busy = false; });
+    requestAnimationFrame(function () { ["main", "modal"].forEach(function (id) { var e = document.getElementById(id); if (e) { label(e); align(e); } }); busy = false; });
   });
   function start() {
     ["main", "modal"].forEach(function (id) { var e = document.getElementById(id); if (e) { mo.observe(e, { childList: true, subtree: true }); label(e); } });

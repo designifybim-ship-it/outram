@@ -1,0 +1,54 @@
+/* Outram dashboard: home actions, count cash, locked business details */
+.sect-t{font-size:17px;font-weight:700;margin:2px 0 12px}
+.todo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.td{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:#fff;border:0;border-radius:var(--r);box-shadow:0 1px 0 var(--line),0 8px 24px rgba(21,21,21,.05);padding:16px;cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+.td:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--y),0 10px 26px rgba(21,21,21,.08)}
+.td:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.td-i svg{width:40px;height:40px;display:block}
+.td b{display:block;font-size:16px;line-height:1.25}
+.td small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
+@media (max-width:1200px){.todo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px),(orientation:landscape) and (max-height:520px){.todo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.td{flex-direction:row;align-items:center;padding:12px}.td-i svg{width:34px;height:34px}}
+@media (min-width:600px) and (max-width:820px){.todo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:520px){.todo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:599px){.td small{display:none}}
+/* locked business details */
+.card h2 .lock{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--mut);background:#f4f1e8;border-radius:999px;padding:3px 10px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
+.ro div{min-width:0}.ro .w{grid-column:1/-1}
+.ro dt{font-size:13px;color:var(--mut)}
+.ro dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.ro-note{margin:16px 0 0;padding:10px 14px;border-radius:12px;background:#faf7ef;font-size:13.5px;color:#555}
+@media (max-width:599px){.ro{grid-template-columns:1fr}}
+/* count cash */
+.cc{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.cc-r{display:grid;grid-template-columns:minmax(0,1fr) 18px 110px 100px;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #f0ece2}
+.cc-r:last-child{border-bottom:0}
+.cc-r:nth-child(odd){background:#fcfbf7}
+.cc-l{font-weight:600}
+.cc-x{color:var(--mut);text-align:center}
+.cc-r input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;font-size:16px;text-align:right}
+.cc-r input:focus{outline:0;border-color:var(--y);box-shadow:0 0 0 3px rgba(255,192,0,.25)}
+.cc-a{text-align:right;font-size:14px}
+.cc-tot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(160deg,var(--y1),var(--y) 55%,var(--y3))}
+.cc-tot span{font-weight:600}.cc-tot b{font-size:24px}
+.cc-cmp{margin-top:10px;padding:10px 14px;border-radius:12px;font-size:14px;background:#faf7ef}
+.cc-cmp.ok{background:#e6f6ec;color:#185c33}.cc-cmp.up{background:#e8f0fd;color:#21468f}.cc-cmp.down{background:#fdeaea;color:#8f2525}
+@media (max-width:599px){.cc-r{grid-template-columns:minmax(0,1fr) 92px 84px}.cc-x{display:none}}
+/* "More details" on forms */
+.more-t{grid-column:1/-1;display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font-weight:600;color:var(--k);cursor:pointer;font-size:14px;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px;justify-self:start}
+.more-b{grid-column:1/-1;display:none}
+.more-b.open{display:grid}
+/* action buttons line up from row to row */
+td .act{flex-wrap:nowrap}
+td .act .btn{justify-content:center}
+.btn.ph{visibility:hidden;pointer-events:none;box-shadow:none;background:none}
+@media (max-width:820px),(orientation:landscape) and (max-height:520px){.btn.ph{display:none}
+  .tw td .act{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .tw td .act .btn{width:100%;min-width:0!important;justify-content:center;white-space:nowrap;flex:none!important}
+}
+
+/* mixer card buttons: same grid on every card */
+.mx-acts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mx-acts .btn{width:100%;justify-content:center;white-space:nowrap;min-width:0}
+.mx-acts .btn.ph{display:block!important;visibility:hidden}

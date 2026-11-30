@@ -134,8 +134,8 @@
       const v = val(doc, n, X);
       if (mode === "text") return v || "[" + n + "]";
       if (mode === "mc") return n === "Customer first name" && !(doc.vals || {})[n] ? "*|FNAME|*" : (v ? h(v).replace(/\n/g, "<br>") : "[" + h(n) + "]");
-      if (mode === "edit") return `<span class="mf${v ? " on" : ""}" contenteditable="false" data-f="${h(n)}" title="${h(n)}">${v ? h(v).replace(/\n/g, "<br>") : h(n)}</span>`;
-      if (mode === "thumb") return v && GROUP(n) === "Your business" ? h(v).replace(/\n/g, "<br>") : `<span class="mf">${h(n)}</span>`;
+      if (mode === "edit") return `<span class="ltf${v ? " on" : ""}" contenteditable="false" data-f="${h(n)}" title="${h(n)}">${v ? h(v).replace(/\n/g, "<br>") : h(n)}</span>`;
+      if (mode === "thumb") return v && GROUP(n) === "Your business" ? h(v).replace(/\n/g, "<br>") : `<span class="ltf">${h(n)}</span>`;
       return v ? h(v).replace(/\n/g, "<br>") : `<span class="lt-blank">${h(n)}</span>`;
     });
   }
@@ -150,7 +150,7 @@
         if (k.nodeType === 3) { out += h(k.nodeValue).replace(/ /g, " "); return; }
         if (k.nodeType !== 1) return;
         const tg = k.tagName;
-        if (tg === "SPAN" && k.classList.contains("mf")) { out += "{{" + (k.dataset.f || "").replace(/[{}]/g, "") + "}}"; return; }
+        if (tg === "SPAN" && k.classList.contains("ltf")) { out += "{{" + (k.dataset.f || "").replace(/[{}]/g, "") + "}}"; return; }
         if (tg === "BR") { out += "<br>"; return; }
         const inner = walk(k);
         if (tg === "B" || tg === "STRONG") out += inner ? "<b>" + inner + "</b>" : "";
@@ -233,13 +233,14 @@
   /* ---------- gallery page ---------- */
   function allFor(kind) { return TPL().filter((t) => t.kind === kind); }
   V.letters = function () {
+    if (g.kind === "email" && g.tab === "tpl") return emailsView();
     const mine = (DB.letters || []).slice().sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
     const list = allFor(g.kind), cats = CATS()[g.kind];
     const q = g.q.trim().toLowerCase();
     const shown = list.filter((t) => (g.cat === "All" || t.cat === g.cat) && (!q || (t.name + " " + t.desc + " " + t.cat).toLowerCase().includes(q)));
     let hh = hdr("Letters & emails", "Ready-made letters and emails with your branding. Pick one, fill in the details, then print it or send it.",
-      `<button class="btn y" onclick="LT.blankPick()">${ic("invoice", "k")}Start from blank</button>`);
-    hh += `<div class="lt-tabs" role="tablist"><button role="tab" aria-selected="${g.tab === "tpl"}" onclick="LT.go({tab:'tpl'})">Templates</button><button role="tab" aria-selected="${g.tab === "mine"}" onclick="LT.go({tab:'mine'})">Saved <span class="n">${mine.length}</span></button></div>`;
+      `<button class="btn y" onclick="LT.start('blank-letter')">${ic("invoice", "k")}Write a letter</button>`);
+    hh += tabsHTML(mine.length);
     if (g.tab === "mine") {
       hh += mine.length ? `<div class="lt-mine">${mine.map((d) => {
         const X = ctxOf(d);
@@ -250,7 +251,7 @@
       $("#main").innerHTML = hh; LT.fitThumbs(); return;
     }
     hh += `<div class="lt-gal"><aside class="lt-cats">
-      <div class="lt-seg" role="group" aria-label="Letters or emails"><button aria-pressed="${g.kind === "letter"}" onclick="LT.go({kind:'letter',cat:'All'})">Letters <span>${allFor("letter").length}</span></button><button aria-pressed="${g.kind === "email"}" onclick="LT.go({kind:'email',cat:'All'})">Emails <span>${allFor("email").length}</span></button></div>
+      <div class="lt-seg" role="group" aria-label="Letters or emails"><button aria-pressed="${g.kind === "letter"}" onclick="LT.go({kind:'letter',cat:'All',q:''})">Letters <span>${allFor("letter").length}</span></button><button aria-pressed="${g.kind === "email"}" onclick="LT.go({kind:'email',cat:'All',q:''})">Emails <span>${(window.LT_EMAILS || []).length}</span></button></div>
       <label class="lt-search">${I.search}<input type="search" placeholder="Search templates" value="${h(g.q)}" oninput="LT.search(this.value)"></label>
       <nav class="lt-catlist">${["All"].concat(cats).map((c) => `<button aria-pressed="${g.cat === c}" onclick="LT.go({cat:'${c.replace(/'/g, "\\'")}'})">${h(c)}<span>${c === "All" ? list.length : list.filter((t) => t.cat === c).length}</span></button>`).join("")}</nav>
     </aside><section class="lt-main"><div class="lt-gtitle"><h2>${g.cat === "All" ? (g.kind === "letter" ? "All letters" : "All emails") : h(g.cat)}</h2><span>${shown.length} template${shown.length === 1 ? "" : "s"}</span></div>
@@ -263,6 +264,69 @@
     </div></section></div>`;
     $("#main").innerHTML = hh;
     LT.fitThumbs();
+  };
+
+  function tabsHTML(n) { return `<div class="lt-tabs" role="tablist"><button role="tab" aria-selected="${g.tab === "tpl"}" onclick="LT.go({tab:'tpl'})">Templates</button><button role="tab" aria-selected="${g.tab === "mine"}" onclick="LT.go({tab:'mine',kind:'letter'})">Saved letters <span class="n">${n}</span></button></div>`; }
+  /* ---------- emails: plain text to copy into Gmail ---------- */
+  const EM = () => window.LT_EMAILS || [];
+  let emC = "";
+  function emFill(txt, mode) {
+    const c = emC ? cust(emC) : null, X = { c, b: null, d: null };
+    const doc = { vals: {}, fill: {} };
+    let out = String(txt).replace(/\{\{([^}]{1,48})\}\}/g, (m, n) => {
+      n = n.trim();
+      let v = auto(n, X);
+      if (!v && /^Customer first name$/.test(n)) v = "[name]";
+      if (!v && /^Customer name$/.test(n)) v = "[customer's name]";
+      if (!v) v = "[" + n.toLowerCase() + "]";
+      return mode === "html" ? "\u0001" + v + "\u0002" : v;
+    });
+    if (mode !== "html") return out;
+    out = h(out).replace(/\u0001/g, '<span class="em-auto">').replace(/\u0002/g, "</span>");
+    return out.replace(/\[([^\]\n]{1,80})\]/g, '<mark class="em-fill">[$1]</mark>');
+  }
+  function emailsView() {
+    const list = EM(), cats = window.LT_EMAIL_CATS || [];
+    const q = g.q.trim().toLowerCase();
+    const shown = list.map((e, i) => ({ e, i })).filter(({ e }) => (g.cat === "All" || e.cat === g.cat) && (!q || (e.title + " " + e.when + " " + e.subject + " " + e.body + " " + e.cat).toLowerCase().includes(q)));
+    const cs = DB.customers.slice().sort((a, b) => a.name.localeCompare(b.name));
+    let hh = hdr("Letters & emails", "Ready-made letters to print, and emails to copy and paste. Search for what you need.", `<button class="btn y" onclick="LT.start('blank-letter')">${ic("invoice", "k")}Write a letter</button>`);
+    hh += tabsHTML((DB.letters || []).length);
+    hh += `<div class="lt-gal"><aside class="lt-cats">
+      <div class="lt-seg" role="group" aria-label="Letters or emails"><button aria-pressed="false" onclick="LT.go({kind:'letter',cat:'All',q:''})">Letters <span>${allFor("letter").length}</span></button><button aria-pressed="true">Emails <span>${list.length}</span></button></div>
+      <label class="lt-search">${I.search}<input type="search" placeholder="Search emails, e.g. late payment" value="${h(g.q)}" oninput="LT.search(this.value)"></label>
+      <nav class="lt-catlist">${["All"].concat(cats).map((c) => `<button aria-pressed="${g.cat === c}" onclick="LT.go({cat:'${c.replace(/'/g, "\\'")}'})">${h(c)}<span>${c === "All" ? list.length : list.filter((t) => t.cat === c).length}</span></button>`).join("")}</nav>
+    </aside><section class="lt-main">
+      <div class="em-top"><div class="lt-gtitle"><h2>${g.cat === "All" ? "All emails" : h(g.cat)}</h2><span>${shown.length} email${shown.length === 1 ? "" : "s"}</span></div>
+      <label class="em-who"><span>Sending to</span><select onchange="LT.emWho(this.value)"><option value="">Pick a customer (optional)</option>${cs.map((c) => `<option value="${c.id}"${emC === c.id ? " selected" : ""}>${h(c.name)}</option>`).join("")}</select></label></div>
+      <p class="em-help"><b>1.</b> Pick an email. <b>2.</b> Press <b>Open in Gmail</b>. <b>3.</b> Change the <mark class="em-fill">[yellow]</mark> words. <b>4.</b> Send.</p>
+      <div class="em-list">${shown.map(({ e, i }) => `<article class="em-card">
+        <header><div><span class="lt-tag">${h(e.cat)}</span><h3>${h(e.title)}</h3><p>${h(e.when)}</p></div></header>
+        <div class="em-subj"><span>Subject</span><b>${emFill(e.subject, "html")}</b></div>
+        <div class="em-body" id="emb${i}">${emFill(e.body, "html")}</div>
+        <button class="em-more" onclick="LT.emMore(${i},this)">Show all</button>
+        <footer><button class="btn y" onclick="LT.emGmail(${i})">${I.mail}<span>Open in Gmail</span></button><button class="btn" onclick="LT.emCopy(${i},'all',this)">${I.copy}<span>Copy</span></button></footer>
+      </article>`).join("") || `<div class="lt-none">No emails match “${h(g.q)}”. Try a simpler word, like <b>payment</b> or <b>booking</b>.</div>`}</div>
+    </section></div>`;
+    $("#main").innerHTML = hh;
+  }
+  LT.emWho = (id) => { emC = id; emailsView(); };
+  LT.emMore = (i, b) => { const el = document.getElementById("emb" + i); const o = el.classList.toggle("open"); b.textContent = o ? "Show less" : "Show all"; };
+  function copyText(t, btn, done) {
+    const ok = () => { if (btn) { const sp = btn.querySelector("span") || btn, old = sp.textContent; sp.textContent = "Copied"; btn.classList.add("ok"); setTimeout(() => { sp.textContent = old; btn.classList.remove("ok"); }, 1600); } toast(done); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => fallback());
+    else fallback();
+    function fallback() { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { alert(t); } ta.remove(); }
+  }
+  LT.emCopy = (i, what, btn) => {
+    const e = EM()[i]; if (!e) return;
+    const subj = emFill(e.subject), body = emFill(e.body);
+    copyText(what === "subject" ? subj : "Subject: " + subj + "\n\n" + body, btn, what === "subject" ? "Subject copied" : "Email copied. Paste it into Gmail.");
+  };
+  LT.emGmail = (i) => {
+    const e = EM()[i]; if (!e) return;
+    const c = emC ? cust(emC) : null;
+    window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(c && c.email ? c.email : "") + "&su=" + encodeURIComponent(emFill(e.subject)) + "&body=" + encodeURIComponent(emFill(e.body)), "_blank", "noopener");
   };
   function tplDoc(t) { return { kind: t.kind, name: t.name, blocks: t.blocks, design: t.design, subject: t.subject, preheader: t.preheader, vals: {}, fill: {} }; }
   LT.go = (o) => { Object.assign(g, o); V.letters(); };
@@ -297,7 +361,7 @@
     box.innerHTML = `<div class="lt-sc" data-w="${mob ? 375 : 680}">${paperHTML(tplDoc(t), "thumb", { pre: true, mobile: mob })}</div>`;
     LT.fitPv();
   };
-  LT.fitPv = () => { const box = $("#ltPv"); if (!box) return; const sc = box.querySelector(".lt-sc"), w = +sc.dataset.w; const s = Math.min(1, (box.clientWidth - 2) / w); sc.style.width = w + "px"; sc.style.transform = `scale(${s})`; box.style.height = sc.scrollHeight * s + "px"; };
+  LT.fitPv = () => { const box = $("#ltPv"); if (!box) return; const sc = box.querySelector(".lt-sc"), w = +sc.dataset.w; const s = Math.min(1, (box.clientWidth - 24) / w); sc.style.width = w + "px"; sc.style.transform = `scale(${s})`; sc.style.marginBottom = (sc.scrollHeight * (s - 1)) + "px"; box.style.height = ""; box.style.padding = "12px 0"; };
 
   /* ---------- saved list actions ---------- */
   const saved = (id) => (DB.letters || []).find((x) => x.id === id);
@@ -344,7 +408,7 @@
       <div class="led-body">
         <nav class="led-rail" aria-label="Editor tools">
           <button data-act="panel" data-p="add">${I.add}<span>Add</span></button>
-          <button data-act="panel" data-p="fill">${I.fill}<span>Fill in</span><i id="ledMiss"></i></button>
+          <button data-act="panel" data-p="fill">${I.fill}<span>Who's it for</span><i id="ledMiss" hidden></i></button>
           <button data-act="panel" data-p="design">${I.design}<span>Design</span></button>
           <button class="rail-x" data-act="undo">${I.undo}<span>Undo</span></button>
           <button class="rail-x" data-act="redo">${I.redo}<span>Redo</span></button>
@@ -357,7 +421,6 @@
     drawCanvas(); drawInsp(); state();
     if (!LT._edRO && window.ResizeObserver) LT._edRO = new ResizeObserver(() => fitCanvas());
     if (LT._edRO) { LT._edRO.disconnect(); LT._edRO.observe($("#ledStage")); }
-    if (fieldsUsed(doc).some((f) => !val(doc, f))) setTimeout(() => openPanel("fill"), 60);
   }
   function closeEditor(force) {
     if (!ed) return;
@@ -429,7 +492,7 @@
   function missCount() {
     const m = $("#ledMiss"); if (!m || !ed) return;
     const n = fieldsUsed(ed.doc).filter((f) => !val(ed.doc, f)).length;
-    m.textContent = n || ""; m.hidden = !n;
+    m.textContent = ""; m.hidden = true;
   }
 
   /* ---------- side panels ---------- */
@@ -456,17 +519,17 @@
       const ds = DB.docs.filter((d) => d.type === "invoice" && (!doc.fill.c || d.customerId === doc.fill.c)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
       const groups = {};
       used.forEach((f) => { (groups[GROUP(f)] = groups[GROUP(f)] || []).push(f); });
-      const order = ["Type in", "Customer", "Booking", "Invoice", "Your business"];
-      el.innerHTML = head("Fill in", "Pick who it's for and the details fill in by themselves. Anything else, type below.") +
+      const order = ["Type in"];
+      el.innerHTML = head("Who's it for?", "Pick a customer and their name, address, booking and invoice details go in by themselves.") +
         `<div class="lp-fill">
           <label>Customer<select data-act="fillc"><option value="">Choose a customer…</option>${cs.map((c) => `<option value="${c.id}"${doc.fill.c === c.id || (X.c && X.c.id === c.id) ? " selected" : ""}>${h(c.name)}</option>`).join("")}</select></label>
           <label>Booking<select data-act="fillb"><option value="">None</option>${bs.map((b) => `<option value="${b.id}"${X.b && X.b.id === b.id ? " selected" : ""}>${h(mname(b.mixerId))} · ${fd(b.start)}${doc.fill.c ? "" : " · " + h(cname(b.customerId))}</option>`).join("")}</select></label>
           <label>Invoice<select data-act="filld"><option value="">None</option>${ds.map((d) => { const t = docTotals(d); return `<option value="${d.id}"${X.d && X.d.id === d.id ? " selected" : ""}>${h(d.no)} · ${money(t.bal)} owed</option>`; }).join("")}</select></label>
         </div>
-        ${order.filter((k) => groups[k]).map((k) => `<div class="lp-group"><h4>${k === "Type in" ? "Details to type in" : k}</h4>${groups[k].map((f) => {
+        ${order.filter((k) => groups[k]).map((k) => `<div class="lp-group"><h4>Other details <span style="font-weight:400">(optional, or write them on the page)</span></h4>${groups[k].map((f) => {
           const a = auto(f, X), v = (doc.vals || {})[f] || "";
           const big = f === "Bank details" || /details|Description|story|Duties|Refund details|Main story|Tip|About|What happened|What needs|Why it matters/i.test(f);
-          return `<label class="lp-f${val(doc, f, X) ? "" : " miss"}"><span>${h(f)}${a && !v ? '<em>Filled in</em>' : ""}</span>${big ? `<textarea rows="3" data-act="val" data-f="${h(f)}" placeholder="${h(a || "Type " + f.toLowerCase())}">${h(v)}</textarea>` : `<input data-act="val" data-f="${h(f)}" value="${h(v)}" placeholder="${h(a || "Type " + f.toLowerCase())}">`}</label>`;
+          return `<label class="lp-f"><span>${h(f)}${a && !v ? '<em>Filled in</em>' : ""}</span>${big ? `<textarea rows="3" data-act="val" data-f="${h(f)}" placeholder="${h(a || "Type " + f.toLowerCase())}">${h(v)}</textarea>` : `<input data-act="val" data-f="${h(f)}" value="${h(v)}" placeholder="${h(a || "Type " + f.toLowerCase())}">`}</label>`;
         }).join("")}</div>`).join("")}
         ${used.length ? "" : `<div class="lp-note">This ${doc.kind} has no details to fill in yet.</div>`}`;
     } else if (ed.panel === "design") {
@@ -492,7 +555,7 @@
       el.innerHTML = `<div class="li-head"><h3>${doc.kind === "email" ? "Email" : "Letter"} settings</h3></div><div class="li-body">
         <label class="lp-f"><span>Name</span><input data-act="meta" data-k="name" value="${h(doc.name)}"></label>
         ${doc.kind === "email" ? `<label class="lp-f"><span>Subject line</span><input data-act="meta" data-k="subject" value="${h(doc.subject || "")}"></label><label class="lp-f"><span>Preview text</span><input data-act="meta" data-k="preheader" value="${h(doc.preheader || "")}"></label>` : ""}
-        <div class="li-hint">${I.add}<p>Tap any part of the ${doc.kind} to change it. Use <b>Add</b> for new blocks and <b>Fill in</b> to pick a customer.</p></div></div>`;
+        <div class="li-hint">${I.add}<p>Tap any words on the ${doc.kind} to change them. Use <b>Who's it for</b> to pick a customer, then <b>Print</b>.</p></div></div>`;
       return;
     }
     const names = { h: "Title", p: "Text", img: "Image", btn: "Button", hr: "Divider", sp: "Space", facts: "Details table", sig: "Signature", signlines: "Signature lines" };
@@ -571,7 +634,7 @@
   function missing(doc) { return fieldsUsed(doc).filter((f) => !val(doc, f)); }
   function printDoc(doc) {
     const miss = missing(doc);
-    if (miss.length && !confirm(`${miss.length} detail${miss.length === 1 ? " is" : "s are"} still empty: ${miss.slice(0, 6).join(", ")}${miss.length > 6 ? "…" : ""}.\n\nThey'll print as blank lines to fill in by hand. Print anyway?`)) return;
+    if (miss.length) toast("Empty details print as blank lines to fill in by hand");
     doPrint(`<div class="lt-print">${paperHTML(doc, "out")}</div>`, doc.name);
   }
   function plain(doc) {
@@ -699,8 +762,8 @@
         const ed2 = window.getSelection().anchorNode; const ce = ed2 && (ed2.nodeType === 1 ? ed2 : ed2.parentElement).closest("[contenteditable=true]"); if (ce) syncEditable(ce);
         return;
       }
-      const mf = e.target.closest("#ledFit .mf");
-      if (mf) { e.preventDefault(); openPanel("fill"); if (ed.panel !== "fill") openPanel("fill"); setTimeout(() => { const i = root.querySelector(`#ledPanel [data-f="${CSS.escape(mf.dataset.f)}"]`); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); } }, 50); return; }
+      const ltf = e.target.closest("#ledFit .ltf");
+      if (ltf) { e.preventDefault(); openPanel("fill"); if (ed.panel !== "fill") openPanel("fill"); setTimeout(() => { const i = root.querySelector(`#ledPanel [data-f="${CSS.escape(ltf.dataset.f)}"]`); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); } }, 50); return; }
       const t = e.target.closest("[data-act]");
       const a = t && t.dataset.act;
       if (a === "close") return closeEditor();
@@ -735,7 +798,7 @@
         const f = a === "insown" ? ($("#liOwn").value || "").trim().replace(/[{}]/g, "") : t.dataset.f; if (!f) return;
         restoreSel();
         const s = window.getSelection(), an = s.rangeCount && s.anchorNode, inCanvas = an && (root.querySelector("#ledFit").contains(an) || (an.nodeType === 1 ? an : an.parentElement).closest(".li-text"));
-        if (inCanvas) document.execCommand("insertHTML", false, `<span class="mf" contenteditable="false" data-f="${h(f)}">${h(f)}</span>&nbsp;`);
+        if (inCanvas) document.execCommand("insertHTML", false, `<span class="ltf" contenteditable="false" data-f="${h(f)}">${h(f)}</span>&nbsp;`);
         else { const b = B(ed.sel); if (b && (b.t === "h" || b.t === "p")) b.html += " {{" + f + "}}"; }
         $("#liFmenu").hidden = true;
         const ce = inCanvas && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).closest("[contenteditable=true]");
@@ -802,7 +865,7 @@
   }
   function refreshChips(f) {
     const v = val(ed.doc, f);
-    document.querySelectorAll(`#ledFit .mf[data-f="${CSS.escape(f)}"]`).forEach((s) => { s.innerHTML = v ? h(v).replace(/\n/g, "<br>") : h(f); s.classList.toggle("on", !!v); });
+    document.querySelectorAll(`#ledFit .ltf[data-f="${CSS.escape(f)}"]`).forEach((s) => { s.innerHTML = v ? h(v).replace(/\n/g, "<br>") : h(f); s.classList.toggle("on", !!v); });
     fitCanvas(); missCount();
   }
 
@@ -810,6 +873,6 @@
   if (typeof PAGES !== "undefined" && !PAGES.some((p) => p[0] === "letters")) {
     const i = PAGES.findIndex((p) => p[0] === "expenses");
     PAGES.splice(i + 1, 0, ["letters", "Letters & emails", "email"]);
-    const ml = PAGES.find((p) => p[0] === "mail"); if (ml) ml[2] = "customers";
+    
   }
 })();
