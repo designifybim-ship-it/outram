@@ -13,6 +13,8 @@
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   var hasIO = "IntersectionObserver" in window;
+  /* a gentle fade-up when a page opens, for browsers without page transitions */
+  if (!("onpagereveal" in window) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("pg-fade");
 
   /* ---------- Toast ---------- */
   var toastTimer = null;
