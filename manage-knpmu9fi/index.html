@@ -167,14 +167,14 @@ label.fl{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight
 .li td{padding:6px 4px;border:0}
 .li td.amt{text-align:right;font-weight:600;padding-right:10px;white-space:nowrap}
 .hint{font-size:12.5px;color:var(--mut);font-weight:400}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#151515;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:80;font-weight:500}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#151515;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:80;font-weight:500;pointer-events:none;visibility:hidden}
+.toast.show{visibility:visible;opacity:1;transform:translateX(-50%) translateY(0)}
 .sect{font-size:16px;font-weight:700;margin:6px 0 -2px;display:flex;align-items:center;gap:8px}
 .sect svg{width:24px;height:24px}
 #print{display:none}
 /* responsive */
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:820px){
+@media (max-width:820px), (orientation:portrait) and (max-width:1100px){
  .side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:.25s}
  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
  .btn.menu{display:inline-flex}
@@ -332,9 +332,9 @@ label.fl{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="letters.css?v=fed2e9d0">
-<link rel="stylesheet" href="extras.css?v=da62bdc2">
-<link rel="stylesheet" href="responsive.css?v=20b27879">
+<link rel="stylesheet" href="letters.css?v=f289f762">
+<link rel="stylesheet" href="extras.css?v=685ef72a">
+<link rel="stylesheet" href="responsive.css?v=68a36ba0">
 </head>
 <body>
 <div class="lgn" id="login" data-mode="loading">
@@ -358,6 +358,7 @@ label.fl{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight
   <nav class="nav" id="nav"></nav>
   <div class="foot"><span class="sync" id="sync">Connecting…</span><span class="who" id="who"></span><b id="lastBk">No backup yet</b><br><button class="btn sm so" type="button" onclick="cloudSignOut()">Sign out</button></div>
  </aside>
+ <div class="side-back" id="sideBack" onclick="document.getElementById('side').classList.remove('open')" aria-hidden="true"></div>
  <main class="main" id="main"></main>
 </div>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
@@ -420,7 +421,7 @@ function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===7)d='1246'
 function wa(phone,text){const n=waNum(phone);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank')}
 
 /* nav */
-const PAGES=[['home','Home','growth-chart'],['bookings','Bookings','agreement-clipboard'],['calendar','Calendar','booking-calendar'],['customers','Customers','customers'],['agreements','Agreements','agreement-clipboard'],['mixers','Mixers','concrete-mixer'],['sale','For sale','cash'],['docs','Quotes & invoices','invoice'],['payments','Payments & receipts','cash-payment'],['expenses','Expenses','receipt'],['cash','Count cash','cash'],['visits','Website visitors','visitors'],['settings','Settings & backup','toolbox']];
+const PAGES=[['home','Home','growth-chart'],['bookings','Bookings','agreement-clipboard'],['calendar','Calendar','booking-calendar'],['customers','Customers','customers'],['agreements','Agreements','agreement-clipboard'],['mixers','Mixers','concrete-mixer'],['docs','Quotes & invoices','invoice'],['payments','Payments & receipts','cash-payment'],['expenses','Expenses','receipt'],['cash','Count cash','cash'],['visits','Website visitors','visitors'],['settings','Settings & backup','toolbox']];
 function nav(){$('#nav').innerHTML=PAGES.map(([k,t,i])=>`<a href="#${k}" data-k="${k}"><span class="ico-w">${ic(i,'b')}</span><span class="ico-k">${ic(i,'k')}</span>${t}</a>`).join('')}
 function page(){return (location.hash||'#home').slice(1).split('/')[0]||'home'}
 function render(){const p=page();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===p));$('#side').classList.remove('open');(V[p]||V.home)();window.scrollTo(0,0)}
@@ -428,9 +429,10 @@ function hdr(title,sub,acts=''){return`<div class="top"><button class="btn icon 
 function emptyBox(icon,t,btn=''){return`<div class="empty">${ic(icon)}<div>${t}</div>${btn?`<div style="margin-top:12px">${btn}</div>`:''}</div>`}
 
 /* modal */
-function modal(title,icon,body,foot,wide){const m=$('#modal');m.className='modal'+(wide?' wide':'');m.innerHTML=`<div class="mh">${ic(icon,'b')}<h3>${title}</h3><button class="x" onclick="closeM()" aria-label="Close">×</button></div><div class="mb">${body}</div><div class="mf">${foot}</div>`;$('#ov').classList.add('show');setTimeout(()=>{const f=m.querySelector('input,select');f&&f.focus()},50)}
+const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+function modal(title,icon,body,foot,wide){const m=$('#modal');m.className='modal'+(wide?' wide':'');m.innerHTML=`<div class="mh">${ic(icon,'b')}<h3>${title}</h3><button class="x" onclick="closeM()" aria-label="Close">×</button></div><div class="mb">${body}</div><div class="mf">${foot}</div>`;$('#ov').classList.add('show');if(!TOUCH)setTimeout(()=>{const f=m.querySelector('input,select');f&&f.focus()},50)}
 function closeM(){$('#ov').classList.remove('show')}
-$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeM()});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 function opts(arr,sel,blankLabel){return(blankLabel!=null?`<option value="">${esc(blankLabel)}</option>`:'')+arr.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(t)}</option>`}).join('')}
@@ -550,7 +552,7 @@ V.mixers=function(){
  let h=hdr('Mixers',DB.mixers.length+' mixer'+(DB.mixers.length===1?'':'s')+' in your fleet',`<button class="btn y" onclick="addMixer()">${ic('concrete-mixer','k')}Add mixer</button>`);
  if(DB.mixers.length)h+=`<div class="banner">${ic('info')}<div>All your mixers are the same MT-480, so the website shows one MT-480 with your prices. When every working mixer is booked, those days are greyed out on the website's booking calendar. A mixer <b>in repair</b> isn't counted.</div></div>`;
  h+=DB.mixers.length?`<div class="grid g3">${DB.mixers.map(m=>{const s=mixerState(m);const bks=DB.bookings.filter(b=>b.mixerId===m.id&&b.status!=='Cancelled');const nb=bks.filter(b=>b.status==='Booked'&&b.start>=today()).sort((a,b)=>a.start.localeCompare(b.start))[0];const cur=bks.find(b=>b.status==='Out on site');const svc=(m.service||[]);const earned=bks.reduce((a,b)=>a+rentParts(days(b.start,b.end),num(b.rate)).total,0);
-  const st=mixStat(m);return`<div class="card mix mix-${st.k}"><div class="mix-ph">${m.photo?`<img class="sale-ph" src="${m.photo}" alt="">`:`<div class="sale-ph none">${ic('concrete-mixer')}<span class="meta" style="margin-left:8px">No website photo yet</span></div>`}<div class="mst mst-${st.k}"><span class="mst-i">${ic(st.i,st.v)}</span><div><b>${st.t}</b><span>${esc(st.s)}</span></div></div></div><div class="hd"><div><b>${esc(m.name)}</b><span class="meta"><b style="display:inline;font-size:inherit;color:var(--ink,#151515)">${money(mixRate(m))} a day${num(DB.settings.weeklyRate)?' · '+money(DB.settings.weeklyRate)+' a week':''}</b> · ${esc(DB.settings.model||m.model||'')}${m.serial?' · '+esc(m.serial):''}</span></div></div>
+  const st=mixStat(m);return`<div class="card mix mix-${st.k}"><div class="mix-ph">${m.photo?`<img class="sale-ph" src="${m.photo}" alt="">`:`<div class="sale-ph none">${ic('concrete-mixer')}<span class="meta" style="margin-left:8px">No website photo yet</span></div>`}<div class="mst mst-${st.k}"><span class="mst-i">${ic(st.i,st.v)}</span><div><b>${st.t}</b><span>${esc(st.s)}</span></div></div></div><div class="hd"><div><b>${esc(m.name)}</b><span class="sn${m.serial?'':' none'}">${m.serial?'Serial no. '+esc(m.serial):'No serial number yet'}</span></div></div>
   <div class="meta">${cur?`With <b>${esc(cname(cur.customerId))}</b> until ${fd(cur.end)} (${esc(cur.parish||'')})`:nb?`Next: ${esc(cname(nb.customerId))} from ${fd(nb.start)}`:'No upcoming bookings'}</div>
   <div class="meta">${bks.length} booking${bks.length===1?'':'s'} · ${money(earned)} in rental · ${svc.length} service record${svc.length===1?'':'s'}${svc.length?', last '+fd(svc[svc.length-1].date):''}</div>
   <div class="acts mx-acts"><button class="btn sm" onclick="addMixer('${m.id}')">Edit</button><button class="btn sm" onclick="logService('${m.id}')">Log service</button><button class="btn sm" onclick="toggleRepair('${m.id}')">${m.inRepair?'Back in service':'Mark in repair'}</button>${svc.length?`<button class="btn sm" onclick="viewService('${m.id}')">History</button>`:'<span class="btn sm ph" aria-hidden="true"></span>'}</div></div>`}).join('')}</div>`:`<div class="card">${emptyBox('concrete-mixer','Add each mixer you rent out so you can track where it is and when it was last serviced.',`<button class="btn sm y" onclick="addMixer()">Add your first mixer</button>`)}</div>`;
@@ -559,11 +561,11 @@ let MPH='';
 function mPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;shrinkPhoto(f,out=>{MPH=out;const p=document.getElementById('m_prev');if(p)p.innerHTML=`<img src="${MPH}" alt=""><button class="btn sm" type="button" onclick="mNoPhoto()">Remove photo</button>`},1000)}
 function mNoPhoto(){MPH='';const p=document.getElementById('m_prev');if(p)p.innerHTML=''}
 function mixRate(m){return num(DB.settings.dailyRate)}
-function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};MPH=m.photo||'';modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name<input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Serial or ID number<input id="m_serial" value="${esc(m.serial||'')}"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label>
+function addMixer(id){const m=id?mixer(id):{name:'Mixer '+(DB.mixers.length+1),model:DB.settings.model};MPH=m.photo||'';modal(id?'Edit mixer':'New mixer','concrete-mixer',`<div class="f f2"><label class="fl">Name<input id="m_name" value="${esc(m.name||'')}" placeholder="Mixer 1"></label><label class="fl">Serial number <span class="hint">On the mixer's plate</span><input id="m_serial" value="${esc(m.serial||'')}" placeholder="e.g. MT480-01" autocapitalize="characters" autocomplete="off"></label><label class="fl">Date bought<input type="date" id="m_bought" value="${esc(m.bought||'')}"></label>
  <label class="fl span2">Photo <input type="file" accept="image/*" onchange="mPhoto(this)"><span class="meta">Shrunk automatically before saving. Leave blank to keep the current photo.</span></label>
  <div class="span2 l-prev" id="m_prev">${MPH?`<img src="${MPH}" alt=""><button class="btn sm" type="button" onclick="mNoPhoto()">Remove photo</button>`:''}</div>
  <label class="fl span2">Notes <span class="hint">Private</span><textarea id="m_notes">${esc(m.notes||'')}</textarea></label></div>`,`${id?`<button class="btn red" onclick="delMixer('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveMixer('${id||''}')">Save mixer</button>`)}
-function saveMixer(id){if(!val('m_name'))return alert('Please give the mixer a name.');let m=id?mixer(id):{id:uid(),service:[]};m.name=val('m_name');m.model=DB.settings.model;m.serial=val('m_serial');m.bought=val('m_bought');m.notes=val('m_notes');m.rate='';m.photo=MPH||'';if(!id)DB.mixers.push(m);save();closeM();toast('Mixer saved');render()}
+function saveMixer(id){if(!val('m_name'))return alert('Please give the mixer a name.');let m=id?mixer(id):{id:uid(),service:[]};const sn=val('m_serial').toUpperCase();const dup=sn&&DB.mixers.find(x=>x.id!==id&&String(x.serial||'').toUpperCase()===sn);if(dup)return alert(dup.name+' already has serial number '+sn+'. Check the number on the plate.');m.name=val('m_name');m.model=DB.settings.model;m.serial=sn;m.bought=val('m_bought');m.notes=val('m_notes');m.rate='';m.photo=MPH||'';if(!id)DB.mixers.push(m);save();closeM();toast('Mixer saved');render()}
 function delMixer(id){if(DB.bookings.some(b=>b.mixerId===id))return alert('This mixer has bookings, so it can\'t be deleted.');if(!confirm('Delete this mixer?'))return;DB.mixers=DB.mixers.filter(m=>m.id!==id);save();closeM();render()}
 function toggleRepair(id){const m=mixer(id);m.inRepair=!m.inRepair;save();toast(m.inRepair?'Marked in repair':'Back in service');render()}
 function logService(id){const m=mixer(id);modal('Log service · '+esc(m.name),'repairs-wrench',`<div class="f f2"><label class="fl">Date<input type="date" id="s_date" value="${today()}"></label><label class="fl">Cost ($)<input type="number" step="0.01" id="s_cost" placeholder="0.00"></label><label class="fl span2">What was done<textarea id="s_note" placeholder="Oil change, new belt, drum cleaned..."></textarea></label><label class="fl span2" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="s_exp" checked style="width:auto"> Also add the cost to expenses</label></div>`,`<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveService('${id}')">Save</button>`)}
@@ -586,7 +588,7 @@ function editBooking(id,pre={}){
  if(!id&&!b.parish&&b.customerId&&cust(b.customerId)?.parish){b.parish=cust(b.customerId).parish;b.fee=DB.settings.fees[b.parish]??''}
  modal(id?'Edit booking':'New booking','booking-calendar',`<div class="f f2">
  <label class="fl">Customer<select id="b_cust" onchange="bCust(this)">${custOpts(b.customerId)}</select></label>
- <label class="fl">Mixer<select id="b_mix" onchange="bCalc()">${opts(DB.mixers.map(m=>[m.id,m.name+' · '+mixerState(m)[0]]),b.mixerId,DB.mixers.length?'Choose a mixer':'Add a mixer first')}</select></label>
+ <label class="fl">Mixer<select id="b_mix" onchange="bCalc()">${opts(DB.mixers.map(m=>[m.id,m.name+(m.serial?' ('+m.serial+')':'')+' · '+mixerState(m)[0]]),b.mixerId,DB.mixers.length?'Choose a mixer':'Add a mixer first')}</select></label>
  <div id="b_newc" class="span2" style="display:none"></div>
  <label class="fl">Start date<input type="date" id="b_start" value="${esc(b.start)}" onchange="if(val('b_end')<this.value)document.getElementById('b_end').value=this.value;bCalc()"></label>
  <label class="fl">End date<input type="date" id="b_end" value="${esc(b.end)}" onchange="bCalc()"></label>
@@ -697,7 +699,7 @@ V.expenses=function(){const t=today(),ms=t.slice(0,8)+'01',ys=t.slice(0,5)+'01-0
  h+=`<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div class="card">${list.length?`<div class="tw"><table><tr><th>Date</th><th>Category</th><th>Details</th><th>Mixer</th><th class="r">Amount</th><th></th></tr>${list.map(e=>`<tr><td>${fd(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.desc||'')}</td><td>${e.mixerId?esc(mname(e.mixerId)):''}</td><td class="r b">${money(e.amount)}</td><td><div class="act"><button class="btn sm" onclick="editExpense('${e.id}')">Edit</button></div></td></tr>`).join('')}</table></div>`:emptyBox('receipt','No expenses for this period.')}</div>
  <div class="card"><h2>${ic('growth-chart')}${ef}</h2><div class="kpi" style="margin-bottom:10px"><div><div class="v">${money(total)}</div><div class="l">Total spent</div></div></div>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin:10px 0 4px;display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>${money(v)}</b></div><div style="height:8px;border-radius:5px;background:#f0ece2"><div style="height:100%;width:${total?Math.round(v/total*100):0}%;border-radius:5px;background:linear-gradient(90deg,#FFDC5C,#E5A200)"></div></div>`).join('')}</div></div>`;
  $('#main').innerHTML=h};
-function editExpense(id){const e=id?DB.expenses.find(x=>x.id===id):{date:today(),category:EXP_CATS[0],method:'Cash'};modal(id?'Edit expense':'Add expense','receipt',`<div class="f f2"><label class="fl">How much? ($)<input type="number" step="0.01" id="e_amt" value="${esc(e.amount??'')}"></label><label class="fl">What for?<select id="e_cat" onchange="eOther()">${opts(EXP_CATS,e.category)}</select></label><label class="fl span2" id="e_what"${e.category==='Other'?'':' hidden'}>What was it?<input id="e_desc" value="${esc(e.desc||'')}" placeholder="e.g. New tyre for the trailer"></label><label class="fl">Paid with<select id="e_method">${opts(['Cash','Bank transfer','Card'],e.method)}</select></label><label class="fl">Date<input type="date" id="e_date" value="${esc(e.date)}"></label>${moreBox(`<label class="fl">Which mixer?<select id="e_mix">${opts(DB.mixers.map(m=>[m.id,m.name]),e.mixerId||'','Not for one mixer')}</select></label><label class="fl">Where from?<input id="e_sup" value="${esc(e.supplier||'')}" placeholder="e.g. Rubis"></label>`,!!(id&&(e.mixerId||e.supplier)))}</div>`,`${id?`<button class="btn red" onclick="delExpense('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveExpense('${id||''}')">Save expense</button>`)}
+function editExpense(id){const e=id?DB.expenses.find(x=>x.id===id):{date:today(),category:EXP_CATS[0],method:'Cash'};modal(id?'Edit expense':'Add expense','receipt',`<div class="f f2"><label class="fl">How much? ($)<input type="number" step="0.01" id="e_amt" value="${esc(e.amount??'')}"></label><label class="fl">What for?<select id="e_cat" onchange="eOther()">${opts(EXP_CATS,e.category)}</select></label><label class="fl span2" id="e_what"${e.category==='Other'?'':' hidden'}>What was it?<input id="e_desc" value="${esc(e.desc||'')}" placeholder="e.g. New tyre for the trailer"></label><label class="fl">Paid with<select id="e_method">${opts(['Cash','Bank transfer','Card'],e.method)}</select></label><label class="fl">Date<input type="date" id="e_date" value="${esc(e.date)}"></label>${moreBox(`<label class="fl">Which mixer?<select id="e_mix">${opts(DB.mixers.map(m=>[m.id,m.name+(m.serial?' ('+m.serial+')':'')]),e.mixerId||'','Not for one mixer')}</select></label><label class="fl">Where from?<input id="e_sup" value="${esc(e.supplier||'')}" placeholder="e.g. Rubis"></label>`,!!(id&&(e.mixerId||e.supplier)))}</div>`,`${id?`<button class="btn red" onclick="delExpense('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveExpense('${id||''}')">Save expense</button>`)}
 function eOther(){const o=val('e_cat')==='Other',w=document.getElementById('e_what');if(w){w.hidden=!o;if(o)document.getElementById('e_desc').focus()}}
 function saveExpense(id){if(num(val('e_amt'))<=0)return alert('Please enter the amount.');if(val('e_cat')==='Other'&&!val('e_desc'))return alert('Type what the expense was for.');let e=id?DB.expenses.find(x=>x.id===id):{id:uid(),created:new Date().toISOString()};Object.assign(e,{date:val('e_date')||today(),amount:num(val('e_amt')),category:val('e_cat'),method:val('e_method'),mixerId:val('e_mix'),supplier:val('e_sup'),desc:val('e_desc')});if(!id)DB.expenses.push(e);save();closeM();toast('Expense saved');render()}
 function delExpense(id){if(!confirm('Delete this expense?'))return;DB.expenses=DB.expenses.filter(e=>e.id!==id);save();closeM();render()}
@@ -710,7 +712,7 @@ V.settings=function(){const s=DB.settings;const F=(k,l,t='text',h='')=>`<label c
  <div class="card"><h2>${ic('bank')}How customers pay<span class="lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></h2><dl class="ro">${[['Bank','bank'],['Branch','branch'],['Account name','acctName'],['Account number','acctNo'],['Account type','acctType'],['Cash payments','cashNote']].map(([l,k])=>`<div${k==='cashNote'?' class="w"':''}><dt>${l}</dt><dd>${esc(s[k]||'—')}</dd></div>`).join('')}</dl><p class="ro-note">These are the payment details customers see on invoices, receipts, letters and emails. They're locked so they can never be changed by mistake.</p></div>
  <div class="card"><h2>${ic('invoice')}Invoices and quotes</h2><div class="f f3">${F('invPrefix','Invoice prefix')}${F('qtPrefix','Quote prefix')}${F('rcPrefix','Receipt prefix')}${F('dailyRate','Price per day ($)','number')}${F('weeklyRate','Price per week ($)','number')}${F('dueDays','Days to pay','number')}${F('taxRate','Tax rate (%)','number','0 if not charging VAT')}${F('taxLabel','Tax name')}<div class="span2">${F('model','Mixer description')}</div><label class="fl span3">Default notes and terms<textarea data-k="terms">${esc(s.terms||'')}</textarea></label></div></div>
  <div class="card"><h2>${ic('delivery')}Delivery fees by parish</h2><div class="f f3">${PARISHES.map(p=>`<label class="fl">${p}<input type="number" step="0.01" data-fee="${esc(p)}" value="${esc(s.fees[p]??'')}"></label>`).join('')}</div></div>
- <div class="card" style="grid-column:1/-1"><h2>${ic('share-social')}Your data</h2><p class="muted" style="margin-top:0">Everything is saved to your Outram account online, so you can sign in on any phone or computer and see the same data. Only signed-in owner accounts can see it. Mixer listings marked Available or Reserved, published Journey posts, and the days when every mixer is booked, are shown on the website. Download a backup now and then as an extra copy.</p>
+ <div class="card" style="grid-column:1/-1"><h2>${ic('share-social')}Your data</h2><p class="muted" style="margin-top:0">Everything is saved to your Outram account online, so you can sign in on any phone or computer and see the same data. Only signed-in owner accounts can see it. Published Journey posts and the days when every mixer is booked are shown on the website. Download a backup now and then as an extra copy.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" onclick="exportData()">Download backup</button><label class="btn">Load a backup<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label><button class="btn" onclick="exportCSV()">Download spreadsheet of payments</button><button class="btn red" onclick="wipe()">Clear all data</button></div>
  <p class="small muted" style="margin-bottom:0">${DB.customers.length} customers · ${DB.mixers.length} mixers · ${DB.bookings.length} bookings · ${DB.docs.length} quotes and invoices · ${DB.payments.length} payments · ${DB.expenses.length} expenses. ${DB.lastBackup?'Last backup '+fd(DB.lastBackup.slice(0,10))+'.':'Never backed up.'}</p></div></div>`;
  $('#main').innerHTML=h};
@@ -720,7 +722,7 @@ function dl(name,text,type){const a=document.createElement('a');a.href=URL.creat
 function exportData(){DB.lastBackup=new Date().toISOString();save();dl('outram-backup-'+today()+'.json',JSON.stringify(DB,null,1),'application/json');toast('Backup downloaded');if(page()==='settings'||page()==='home')render()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings||!Array.isArray(d.customers))throw 0;if(!confirm('Replace everything in your Outram account with the backup from '+(d.lastBackup?fd(d.lastBackup.slice(0,10)):'this file')+'?'))return;DB=normalize(d);save();toast('Backup loaded');render()}catch(e){alert('That file isn\'t an Outram dashboard backup.')}};r.readAsText(f)}
 function exportCSV(){const rows=[['Receipt','Date','Customer','Invoice','Method','Reference','Amount']].concat(DB.payments.map(p=>[p.rcNo,p.date,cname(p.customerId),DB.docs.find(d=>d.id===p.docId)?.no||'',p.method,p.ref||'',num(p.amount).toFixed(2)]));dl('outram-payments-'+today()+'.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
-function wipe(){if(!confirm('Clear ALL customers, bookings, invoices, payments, expenses, cash counts, listings, letters and emails from your Outram account? Download a backup first if you need it.'))return;if(!confirm('Are you sure? This can\'t be undone.'))return;const s=DB.settings;DB=blank();DB.settings=s;save();toast('All data cleared');render()}
+function wipe(){if(!confirm('Clear ALL customers, bookings, invoices, payments, expenses, cash counts, letters and emails from your Outram account? Download a backup first if you need it.'))return;if(!confirm('Are you sure? This can\'t be undone.'))return;const s=DB.settings;DB=blank();DB.settings=s;save();toast('All data cleared');render()}
 
 /* ---------- PRINT ---------- */
 const PI=n=>ic(n,'w');
@@ -932,10 +934,10 @@ window.startApp=function(){nav();updBk();window.addEventListener('hashchange',re
  save();render()}})();
 
 </script>
-<script src="letters-tpl.js?v=64304637"></script>
+<script src="letters-tpl.js?v=7ce8b994"></script>
 <script src="emails.js?v=49fa3199"></script>
-<script src="letters.js?v=632c2b39"></script>
-<script src="mobile.js?v=8f473940"></script>
+<script src="letters.js?v=97285405"></script>
+<script src="mobile.js?v=dd3c7240"></script>
 <script src="../firebase-config.js"></script>
 <script type="module">
 /* Outram dashboard: Firebase login + cloud sync.

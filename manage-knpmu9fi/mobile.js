@@ -18,7 +18,7 @@
   }
   /* make the action buttons in a table line up: every row gets the same width for each button position */
   function align(root) {
-    var cards = window.matchMedia("(max-width:820px), (orientation:landscape) and (max-height:520px)").matches;
+    var cards = window.matchMedia("(max-width:820px), (orientation:portrait) and (max-width:1100px), (orientation:landscape) and (max-height:520px)").matches;
     root.querySelectorAll("table").forEach(function (t) {
       var acts = t.querySelectorAll("td .act");
       if (acts.length < 2 && !cards) { acts.forEach(function (a) { Array.prototype.forEach.call(a.children, function (b) { b.style.minWidth = ""; }); }); }

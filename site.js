@@ -543,8 +543,8 @@
       } else {
         omGrid.classList.remove("solo");
         omGrid.innerHTML = omData.sale.length ? omData.sale.map(X.saleCard).join("") :
-          '<div class="mx-empty"><p><b>Nothing listed for sale right now.</b> Used mixers show up here when we have one ready. Want a brand-new MT-480 instead?</p><a class="btn btn-black" href="/buy">Buying a mixer &rsaquo;</a></div>';
-        if (omNote) omNote.innerHTML = 'Tap Enquire to ask about one on WhatsApp, or come and see it at Byde Mill. <a href="/buy">More about buying &rsaquo;</a>';
+          '<div class="mx-empty"><p><b>Own your own MT-480.</b> The same 2-bag, 9 HP diesel mixer we rent out. Buy one outright or pay it off on rent-to-own.</p><a class="btn btn-black" href="/buy">Buying a mixer &rsaquo;</a></div>';
+        if (omNote) omNote.innerHTML = 'Message us on WhatsApp for the price, or come and see one at Byde Mill. <a href="/buy">More about buying &rsaquo;</a>';
       }
     };
     omTabs.forEach(function (b) {
@@ -559,7 +559,6 @@
     omRender();
     window.outramLive().then(function (live) {
       omData.rent = live.mixers || [];
-      omData.sale = X.forSale(live);
       omRender();
     });
   }

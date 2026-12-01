@@ -174,7 +174,7 @@
       TO(), RE("Your rent-to-own mixer"),
       P("Dear {{Customer first name}},"),
       P("Welcome to the {{Business name}} rent-to-own plan. Here are the details of your agreement."),
-      IMG("Photo of the customer's mixer", 200),
+      IMG("Photo of the customer's mixer", 170),
       FACTS([["Mixer", "{{Mixer}}"], ["Serial number", "{{Mixer serial}}"], ["Monthly payment", "{{Monthly payment}}"], ["Number of payments", "{{Number of payments}}"], ["First payment due", "{{First payment date}}"], ["Payment day each month", "{{Payment day}}"]]),
       P("The mixer becomes yours once the final payment is made. Until then it remains the property of {{Business name}}, and the terms of your rent-to-own agreement apply."),
       PAYHOW(),

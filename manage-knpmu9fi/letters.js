@@ -200,8 +200,10 @@
       return `<div class="lt-ehead ${dark ? "dark" : "light"}" style="${dark ? "" : "border-bottom:4px solid " + h(d.accent || "#FFC000")}">${dark ? (typeof LOGO_LIGHT !== "undefined" ? uLogoOnDark() : "") : uLogo()}</div>`;
     }
     if (d.head === "none") return "";
-    const contact = `<div class="lt-contact">${h(s.address)}<br>${h(s.phone)} · ${h(s.email)}<br>${h(s.website || "")}</div>`;
-    const oneLine = `${h(s.address)} · ${h(s.phone)} · ${h(s.email)}${s.website ? " · " + h(s.website) : ""}`;
+    const v = d.ink === "bw" ? "w" : d.head === "band" ? "b" : d.head === "yellow" ? "k" : "w";
+    const row = (n, t) => t ? `<span class="lt-cr">${cic(n, v)}<span>${h(t)}</span></span>` : "";
+    const contact = `<div class="lt-contact"><div class="lt-cl">${row("location", s.address)}</div><div class="lt-cl">${row("phone", s.phone)}${row("email", s.email)}</div><div class="lt-cl">${row("globe", s.website)}</div></div>`;
+    const oneLine = `<div class="lt-cl wrap">${row("location", s.address)}${row("phone", s.phone)}${row("email", s.email)}${row("globe", s.website)}</div>`;
     if (d.head === "centre") return `<div class="lt-head centre"><div class="lt-logo">${uLogo()}</div><div class="lt-contact">${oneLine}</div></div><div class="lt-rule" style="background:var(--acc,#FFC000)"></div>`;
     if (d.head === "band") return `<div class="lt-head band"><div class="lt-logo sm">${d.ink === "bw" ? uLogo() : uLogoOnDark()}</div>${contact}</div><div class="lt-bandstrip"></div>`;
     if (d.head === "yellow") return `<div class="lt-head yband"><div class="lt-logo sm">${uLogo()}</div>${contact}</div><div class="lt-gap"></div>`;
@@ -216,8 +218,40 @@
       return `<div class="lt-efoot"><b>${h(s.business)}</b><br>${h(s.address)} · ${h(s.phone)}<br><a>${h(s.website)}</a><br><span class="lt-unsub">You're getting this email because you signed up at ${h(s.website)}. <u>Unsubscribe</u></span></div>`;
     }
     if (d.head === "none") return "";
-    if (["centre", "side", "minimal"].includes(d.head)) return `<div class="lt-foot2"><b>${h(s.business)}</b> · ${h(s.phone)} · ${h(s.email)}${s.tin ? " · TIN " + h(s.tin) : ""}</div>`;
-    return `<div class="lt-foot"><span class="sl">We bring the mixer. You build the dream.</span><span>${h(s.phone)}</span><span>${h(s.website || "")}</span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
+    if (["centre", "side", "minimal"].includes(d.head)) return `<div class="lt-foot2"><b>${h(s.business)}</b><span class="lt-cr">${cic("phone", "w")}<span>${h(s.phone)}</span></span><span class="lt-cr">${cic("email", "w")}<span>${h(s.email)}</span></span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
+    const fv = d.ink === "bw" ? "w" : "b";
+    return `<div class="lt-foot"><span class="sl">We bring the mixer. You build the dream.</span><span class="lt-cr">${cic("phone", fv)}<span>${h(s.phone)}</span></span><span class="lt-cr">${cic("globe", fv)}<span>${h(s.website || "")}</span></span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
+  }
+  /* contact icons: the dashboard's own icons, plus a globe drawn the same way for the website */
+  const GLOBE = { w: ["#151515", "#FFC000"], b: ["#FFFFFF", "#FFC000"], k: ["#151515", "#FFFFFF"] };
+  function cic(n, v) {
+    if (n !== "globe") return ic(n, v);
+    const [a, c] = GLOBE[v] || GLOBE.w;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 26 26" class="i" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke="${a}" stroke-width="1.7"/><path d="M12 2c2.8 2.7 4.2 6 4.2 10s-1.4 7.3-4.2 10c-2.8-2.7-4.2-6-4.2-10S9.2 4.7 12 2z" stroke="${a}" stroke-width="1.7"/><path d="M2.6 12h18.8" stroke="${c}" stroke-width="2.2"/></g></svg>`;
+  }
+  /* letters always fit one A4 page: if the words run long, spacing and text tighten a little (never below 10pt) */
+  function fitOf(doc) {
+    let m = document.getElementById("ltMeasure");
+    if (!m) { m = document.createElement("div"); m.id = "ltMeasure"; m.setAttribute("aria-hidden", "true"); m.style.cssText = "position:absolute;left:-10000px;top:0;width:794px;visibility:hidden;pointer-events:none"; document.body.appendChild(m); }
+    m.innerHTML = paperHTML(doc, "out", { nofit: true });
+    const p = m.firstElementChild; let r = { cls: "", long: false };
+    if (p) {
+      p.style.minHeight = "0";
+      for (let lv = 0; lv <= 2; lv++) {
+        p.classList.remove("fit1", "fit2"); if (lv) p.classList.add("fit" + lv);
+        if (p.offsetHeight <= 1118) { r = { cls: lv ? " fit" + lv : "", long: false }; break; }
+        if (lv === 2) r = { cls: " fit2", long: true };
+      }
+    }
+    m.innerHTML = ""; return r;
+  }
+  function refit() {
+    if (!ed || ed.doc.kind !== "letter") return;
+    const p = document.querySelector("#ledFit .lt-page"); if (!p) return;
+    const r = fitOf(ed.doc);
+    p.classList.remove("fit1", "fit2"); if (r.cls) p.classList.add(r.cls.trim());
+    const w = $("#ledLong"); if (w) w.hidden = !r.long;
+    fitCanvas();
   }
   /* logo for dark email header */
   function uLogoOnDark() { return uLogo().replace(/#151515/gi, "#ffffff").replace(/#000000/gi, "#ffffff"); }
@@ -233,7 +267,8 @@
       const pre = opts.pre ? `<div class="lt-pre"><b>${fillStr(doc.subject, doc, X, "text") ? h(fillStr(doc.subject, doc, X, "text")) : ""}</b><span>${h(fillStr(doc.preheader, doc, X, "text"))}</span></div>` : "";
       return `<div class="lt-email${opts.mobile ? " mob" : ""}" style="${style}background:${h(d.bg || "#F4F1EA")}">${pre}<div class="lt-ecard">${headHTML(doc, X, mode)}<div class="lt-ebody">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div></div>`;
     }
-    return `<div class="lt-page${d.ink === "bw" ? " bw" : ""} lth-${h(d.head || "bar")}" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
+    const ft = opts.nofit ? { cls: "" } : fitOf(doc);
+    return `<div class="lt-page${d.ink === "bw" ? " bw" : ""} lth-${h(d.head || "bar")}${ft.cls}" style="${style}">${headHTML(doc, X, mode)}<div class="lt-body">${blocks}${mode === "edit" ? addBar() : ""}</div>${footHTML(doc, mode)}</div>`;
   }
   const addBar = () => `<button class="lt-addbar" type="button" data-act="openadd">${I.plus} Add a block</button>`;
   function blockTools(b) {
@@ -424,7 +459,7 @@
           <button class="rail-x" data-act="redo">${I.redo}<span>Redo</span></button>
         </nav>
         <aside class="led-panel" id="ledPanel" hidden></aside>
-        <main class="led-stage" id="ledStage"><div class="led-sizer" id="ledSizer"><div class="led-fit" id="ledFit"></div></div></main>
+        <main class="led-stage" id="ledStage"><div class="led-long" id="ledLong" hidden>This letter is too long for one page, so the bottom will print on a second page. Take out some words to fit it on one page.</div><div class="led-sizer" id="ledSizer"><div class="led-fit" id="ledFit"></div></div></main>
         <aside class="led-insp" id="ledInsp"></aside>
       </div>
       <div class="led-scrim" data-act="scrim"></div>`;
@@ -446,6 +481,7 @@
     const fit = $("#ledFit");
     fit.innerHTML = paperHTML(ed.doc, "edit", { mobile: ed.mobile });
     fit.dataset.w = ed.doc.kind === "email" ? (ed.mobile ? 375 : 680) : 794;
+    const lw = $("#ledLong"); if (lw) lw.hidden = !(ed.doc.kind === "letter" && fitOf(ed.doc).long);
     fitCanvas();
     missCount();
   }
@@ -477,9 +513,10 @@
 
   /* history: every change is a snapshot; typing is grouped */
   let histT;
+  let fitT;
   function changed(redraw, group) {
     ed.dirty = true;
-    if (redraw) drawCanvas();
+    if (redraw) drawCanvas(); else { clearTimeout(fitT); fitT = setTimeout(refit, 400); }
     clearTimeout(histT);
     const push = () => { const snap = JSON.stringify(ed.doc); if (snap !== ed.hist[ed.hi]) { ed.hist = ed.hist.slice(0, ed.hi + 1); ed.hist.push(snap); if (ed.hist.length > 80) ed.hist.shift(); ed.hi = ed.hist.length - 1; } state(); };
     if (group) histT = setTimeout(push, 500); else push();
