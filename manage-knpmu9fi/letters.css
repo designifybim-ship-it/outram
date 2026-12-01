@@ -514,3 +514,36 @@ mark.em-fill{background:#FFF0B8;color:#5a4200;border-radius:4px;padding:0 3px;fo
 .lt-page.fit2 .lt-head.sidest .lt-logo{width:210px}
 .lt-page.fit2 .lt-gap{height:14px}
 .lt-page.fit2 .lt-head.band,.lt-page.fit2 .lt-head.yband{padding-top:22px;padding-bottom:22px}
+
+/* ---- emails: who it's for + signature ---- */
+.em-to{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0 10px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(21,21,21,.04);border-left:4px solid var(--line)}
+.em-to.on{border-left-color:var(--y)}
+.em-to-l{font-weight:700;font-size:13px;color:var(--mut);width:22px}
+.em-to-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.em-to-c b{font-size:16px}
+.em-to-c span{font-size:14px}
+.em-noemail{color:var(--bad);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.em-noemail input{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;min-width:200px}
+.em-pick{position:relative;flex:1;min-width:240px}
+.em-pick input{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:15px;background:#fff}
+.em-pick input:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(255,192,0,.25)}
+.em-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border-radius:12px;box-shadow:0 0 0 1.5px var(--line),0 14px 34px rgba(21,21,21,.14);padding:6px;max-height:320px;overflow:auto}
+.em-drop button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left;font:inherit}
+.em-drop button span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.em-drop button:hover,.em-drop button:focus{background:#fff6d6;outline:none}
+.em-drop p{margin:8px 10px;color:var(--mut);font-size:14px}
+.em-opt{color:var(--mut);font-size:13px}
+.em-sigbox{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line);display:grid;gap:10px}
+.em-sighd{display:flex;justify-content:space-between;align-items:center}
+.em-sigpv{background:#fff;border-radius:12px;padding:12px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.em-sigpv table{font-size:12px!important;width:100%}.em-sigpv td{display:block;padding:0!important;border:0!important;overflow-wrap:anywhere}.em-sigpv td:first-child{border-bottom:3px solid #FFC000!important;padding-bottom:8px!important;margin-bottom:8px}.em-sigpv img{width:110px!important}.em-sigpv b{font-size:13.5px!important}
+.em-sw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.em-sw input{width:18px;height:18px;accent-color:#E5A200}
+.em-sigtitle{font-weight:600;font-size:13.5px;color:var(--mut);margin-bottom:6px}
+.em-sigbig{border:1.5px dashed var(--line);border-radius:12px;padding:18px;background:#fff;overflow:auto}
+.em-chk span{display:flex;align-items:center;gap:8px;font-weight:600}
+.em-chk input{width:18px;height:18px;accent-color:#E5A200}
+.em-gmailhow{background:#faf7ef;border-radius:12px;padding:14px 16px;font-size:14px}
+.em-gmailhow ol{margin:8px 0 6px;padding-left:20px;display:grid;gap:3px}
+.em-gmailhow p{margin:0;font-size:13px}
+@media (max-width:599px){.em-to{padding:10px 12px}.em-to .btn{margin-left:auto}.em-opt{display:none}.em-noemail input{min-width:0;flex:1}}
