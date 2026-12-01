@@ -314,48 +314,74 @@
   function tabsHTML(n) { return `<div class="lt-tabs" role="tablist"><button role="tab" aria-selected="${g.tab === "tpl"}" onclick="LT.go({tab:'tpl'})">Templates</button><button role="tab" aria-selected="${g.tab === "mine"}" onclick="LT.go({tab:'mine',kind:'letter'})">Saved letters <span class="n">${n}</span></button></div>`; }
   /* ---------- emails: plain text to copy into Gmail ---------- */
   const EM = () => window.LT_EMAILS || [];
-  let emC = "", emQ = "", emOpen = false;
-  /* ---------- email signature ---------- */
+  const MINE = () => (DB.settings.myEmails = DB.settings.myEmails || []);
+  /* the email open in the editor: key is "t3" (built-in), "m<id>" (his own) or "new" */
+  const es = { key: "", c: "", q: "", open: false, subj: "", body: "", dirty: false, phone: false };
+  /* ---------- signature ---------- */
   const SIGF = /^\s*(\{\{(Your name|Business name|Business phone|Business email|Website|Business address)\}\}[\s·|,]*)+\s*$/;
   function sigCfg() {
     const s = DB.settings, o = s.emailSig || {};
     return { on: o.on !== false, name: o.name != null ? o.name : (s.owner || ""), title: o.title != null ? o.title : "Owner", phone: o.phone != null ? o.phone : (s.phone || ""),
-      email: o.email != null ? o.email : (s.email || ""), web: o.web != null ? o.web : String(s.website || "").replace(/^https?:\/\//, ""), logo: o.logo !== false };
+      email: o.email != null ? o.email : (s.email || ""), web: o.web != null ? o.web : String(s.website || "").replace(/^https?:\/\//, ""), logo: o.logo !== false,
+      tag: o.tag != null ? o.tag : "Mixer rental · Rent-to-own · Repairs · Asphalt" };
   }
   function sigText(c) {
     c = c || sigCfg();
-    return [c.name, [c.title, DB.settings.business].filter(Boolean).join(", "), [c.phone, c.email].filter(Boolean).join(" | "), c.web].filter((x) => String(x).trim()).join("\n");
+    return [c.name, [c.title, DB.settings.business].filter(Boolean).join(", "), c.phone ? "Phone/WhatsApp: " + c.phone : "", c.email ? "Email: " + c.email : "", c.web].filter((x) => String(x).trim()).join("\n");
   }
   function sigHTML(c, local) {
     c = c || sigCfg();
     const web = c.web ? (/^https?:/.test(c.web) ? c.web : "https://" + c.web) : "";
-    const logo = local ? "../logo-dark.png" : SITE + "/logo-dark.png";
-    const line = [c.phone ? `<a href="tel:${h(String(c.phone).replace(/[^\d+]/g, ""))}" style="color:#111;text-decoration:none">${h(c.phone)}</a>` : "", c.email ? `<a href="mailto:${h(c.email)}" style="color:#111;text-decoration:none">${h(c.email)}</a>` : ""].filter(Boolean).join(' <span style="color:#E5A200">|</span> ');
-    return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13px;line-height:1.5"><tr>${c.logo ? `<td style="padding:0 16px 0 0;vertical-align:middle;border-right:3px solid #FFC000"><img src="${logo}" width="150" alt="${h(DB.settings.business)}" style="display:block;width:150px;height:auto;border:0"></td>` : ""}<td style="padding:0 0 0 ${c.logo ? 16 : 0}px;vertical-align:middle"><b style="font-size:15px">${h(c.name)}</b><br><span style="color:#666">${h([c.title, DB.settings.business].filter(Boolean).join(", "))}</span>${line ? "<br>" + line : ""}${web ? `<br><a href="${h(web)}" style="color:#B57F00;text-decoration:none;font-weight:bold">${h(c.web)}</a>` : ""}</td></tr></table>`;
+    const logo = (local ? "../" : SITE + "/") + "logo-dark.png";
+    const row = (k, v, href) => v ? `<tr><td style="padding:1px 10px 1px 0;color:#B57F00;font-weight:bold;font-size:12px;vertical-align:top">${k}</td><td style="padding:1px 0;font-size:13px"><a href="${h(href)}" style="color:#111;text-decoration:none">${h(v)}</a></td></tr>` : "";
+    return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.45">
+<tr><td style="font-size:17px;font-weight:bold;color:#111;padding:0">${h(c.name)}</td></tr>
+<tr><td style="font-size:13px;color:#6b6b6b;padding:1px 0 0">${h([c.title, DB.settings.business].filter(Boolean).join(" · "))}</td></tr>
+<tr><td style="padding:10px 0 8px"><div style="width:56px;height:3px;background:#FFC000;line-height:3px;font-size:0">&nbsp;</div></td></tr>
+<tr><td style="padding:0"><table cellpadding="0" cellspacing="0" border="0">${row("T", c.phone, "tel:" + String(c.phone || "").replace(/[^\d+]/g, ""))}${row("E", c.email, "mailto:" + c.email)}${row("W", c.web, web)}</table></td></tr>
+${c.logo ? `<tr><td style="padding:12px 0 0"><img src="${logo}" width="132" alt="${h(DB.settings.business)}" style="display:block;width:132px;height:auto;border:0"></td></tr>` : ""}
+${c.tag ? `<tr><td style="padding:6px 0 0;font-size:11.5px;color:#8a8a8a">${h(c.tag)}</td></tr>` : ""}</table>`;
   }
-  /* swap the template's own sign-off lines for his signature */
-  function withSig(body) {
-    const c = sigCfg();
-    if (!c.on) return body;
+  function stripSig(body) {
     const L = String(body).replace(/\s+$/, "").split("\n");
     while (L.length && (SIGF.test(L[L.length - 1]) || !L[L.length - 1].trim())) L.pop();
-    return L.join("\n") + "\n" + sigText(c);
+    return L.join("\n");
   }
-  function emFill(txt, mode) {
-    const c = emC ? cust(emC) : null, X = { c, b: null, d: null };
-    let out = String(txt).replace(/\{\{([^}]{1,48})\}\}/g, (m, n) => {
+  /* ---------- filling in {{fields}} ---------- */
+  function fillFor(cid, txt) {
+    const c = cid ? cust(cid) : null, X = { c, b: null, d: null };
+    return String(txt).replace(/\{\{([^}]{1,48})\}\}/g, (m, n) => {
       n = n.trim();
       let v = auto(n, X);
-      if (!v && /^Customer first name$/.test(n)) v = "[name]";
-      if (!v && /^Customer name$/.test(n)) v = "[customer's name]";
-      if (!v) v = "[" + n.toLowerCase() + "]";
-      return mode === "html" ? "\u0001" + v + "\u0002" : v;
+      if (!v && n === "Customer first name") v = "[name]";
+      if (!v && n === "Customer name") v = "[customer's name]";
+      return v || "[" + n.toLowerCase() + "]";
     });
-    if (mode !== "html") return out;
-    out = h(out).replace(/\u0001/g, '<span class="em-auto">').replace(/\u0002/g, "</span>");
-    return out.replace(/\[([^\]\n]{1,80})\]/g, '<mark class="em-fill">[$1]</mark>');
   }
-  const emBody = (e) => withSig(e.body);
+  const hiBr = (t) => h(t).replace(/\[([^\]\n]{1,80})\]/g, '<mark class="em-fill">[$1]</mark>');
+  function srcOf(key) {
+    if (key === "new") return { title: "New email", cat: "", subject: "", body: "Hi {{Customer first name}},\n\n\n\nThanks,", mine: false };
+    if (key[0] === "m") { const m = MINE().find((x) => "m" + x.id === key); return m ? Object.assign({ mine: true, cat: "My emails" }, m) : null; }
+    const e = EM()[+key.slice(1)]; return e ? Object.assign({ mine: false }, e) : null;
+  }
+  function load(key) {
+    const t = srcOf(key); if (!t) return;
+    es.key = key; es.dirty = false;
+    es.subj = fillFor(es.c, t.subject);
+    es.body = fillFor(es.c, sigCfg().on ? stripSig(t.body) : t.body);
+  }
+  /* picking a different customer swaps their details into what's already written */
+  function swapCustomer(nc) {
+    const oc = es.c;
+    if (es.key) {
+      const names = ["Customer first name", "Customer name", "Customer email", "Customer phone", "Customer address"];
+      names.forEach((n) => {
+        const a = fillFor(oc, "{{" + n + "}}"), b = fillFor(nc, "{{" + n + "}}");
+        if (a && a !== b) { es.subj = es.subj.split(a).join(b); es.body = es.body.split(a).join(b); }
+      });
+    }
+    es.c = nc;
+  }
   function custMatches(q) {
     q = q.trim().toLowerCase();
     const cs = DB.customers.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
@@ -364,61 +390,74 @@
     return cs.filter((c) => (String(c.name) + " " + (c.email || "")).toLowerCase().includes(q) || (dq.length > 2 && String(c.phone || "").replace(/\D/g, "").includes(dq))).slice(0, 8);
   }
   function whoHTML() {
-    const c = emC ? cust(emC) : null;
-    if (c) {
-      const last = DB.bookings.filter((b) => b.customerId === c.id).sort((a, b) => b.start.localeCompare(a.start))[0];
-      return `<div class="em-to on"><span class="em-to-l">To</span><div class="em-to-c"><b>${h(c.name)}</b>
-        ${c.email ? `<span>${h(c.email)}</span>` : `<span class="em-noemail">No email saved. <input id="emNewMail" type="email" placeholder="Add their email" onkeydown="if(event.key==='Enter')LT.emSaveMail()"><button class="btn sm y" onclick="LT.emSaveMail()">Save</button></span>`}
-        ${c.phone ? `<span class="muted">${h(c.phone)}</span>` : ""}${last ? `<span class="muted">Last booking ${fd(last.start)}</span>` : ""}</div>
-        <button class="btn sm" onclick="LT.emWho('')">Change</button></div>`;
-    }
-    const L = custMatches(emQ);
-    return `<div class="em-to"><span class="em-to-l">To</span><div class="em-pick"><input id="emQ" type="search" autocomplete="off" placeholder="Search a customer by name, phone or email" value="${h(emQ)}" oninput="LT.emFind(this.value)" onfocus="LT.emList(true)" onkeydown="LT.emKey(event)">
-      <div class="em-drop" id="emDrop" ${emOpen ? "" : "hidden"}>${L.map((x, i) => `<button type="button" data-i="${i}" onmousedown="event.preventDefault()" onclick="LT.emWho('${x.id}')"><b>${h(x.name)}</b><span>${h(x.email || x.phone || "No contact details")}</span></button>`).join("") || `<p>No customer matches “${h(emQ)}”.</p>`}</div></div>
-      <span class="em-opt">Optional. Their name and email go in by themselves.</span></div>`;
+    const c = es.c ? cust(es.c) : null;
+    if (c) return `<div class="ec-row"><span class="ec-l">To</span><div class="ec-to"><b>${h(c.name)}</b>${c.email ? `<span>${h(c.email)}</span>` : `<span class="em-noemail">No email saved <input id="emNewMail" type="email" placeholder="Add their email" onkeydown="if(event.key==='Enter')LT.emSaveMail()"><button class="btn sm y" onclick="LT.emSaveMail()">Save</button></span>`}</div><button class="ec-link" onclick="LT.emWho('')">Change</button></div>`;
+    const L = custMatches(es.q);
+    return `<div class="ec-row"><span class="ec-l">To</span><div class="em-pick"><input id="emQ" type="search" autocomplete="off" placeholder="Type a customer's name, phone or email" value="${h(es.q)}" oninput="LT.emFind(this.value)" onfocus="LT.emList(true)" onkeydown="LT.emKey(event)">
+      <div class="em-drop" id="emDrop" ${es.open ? "" : "hidden"}>${L.map((x) => `<button type="button" onmousedown="event.preventDefault()" onclick="LT.emWho('${x.id}')"><b>${h(x.name)}</b><span>${h(x.email || x.phone || "No contact details")}</span></button>`).join("") || `<p>No customer matches “${h(es.q)}”.</p>`}</div></div></div>`;
   }
+  /* ---------- the emails page: list on the left, one email open on the right ---------- */
   function emailsView() {
-    const list = EM(), cats = window.LT_EMAIL_CATS || [];
-    const q = g.q.trim().toLowerCase();
-    const shown = list.map((e, i) => ({ e, i })).filter(({ e }) => (g.cat === "All" || e.cat === g.cat) && (!q || (e.title + " " + e.when + " " + e.subject + " " + e.body + " " + e.cat).toLowerCase().includes(q)));
-    const sc = sigCfg();
-    let hh = hdr("Letters & emails", "Ready-made letters to print, and emails to copy and paste. Search for what you need.", `<button class="btn" onclick="LT.sigEdit()">${I.sig.replace(/width="\d+" height="\d+"/, 'width="20" height="20"')}Email signature</button><button class="btn y" onclick="LT.start('blank-letter')">${ic("invoice", "k")}Write a letter</button>`);
+    const list = EM(), mine = MINE(), q = g.q.trim().toLowerCase();
+    if (!es.key || !srcOf(es.key)) load(mine.length ? "m" + mine[0].id : "t0");
+    const hit = (e) => !q || (e.title + " " + (e.when || "") + " " + e.subject + " " + e.body).toLowerCase().includes(q);
+    const groups = [["My emails", mine.filter(hit).map((m) => ["m" + m.id, m])]].concat((window.LT_EMAIL_CATS || []).map((cat) => [cat, list.map((e, i) => ["t" + i, e]).filter(([, e]) => e.cat === cat && hit(e))]));
+    const t = srcOf(es.key), sc = sigCfg();
+    let hh = hdr("Letters & emails", "Pick an email, choose who it's for, then open it in Gmail.", `<button class="btn" onclick="LT.sigEdit()">${I.sig.replace(/width="\d+" height="\d+"/, 'width="20" height="20"')}Email signature</button>`);
     hh += tabsHTML((DB.letters || []).length);
-    hh += `<div class="lt-gal"><aside class="lt-cats">
-      <div class="lt-seg" role="group" aria-label="Letters or emails"><button aria-pressed="false" onclick="LT.go({kind:'letter',cat:'All',q:''})">Letters <span>${allFor("letter").length}</span></button><button aria-pressed="true">Emails <span>${list.length}</span></button></div>
-      <label class="lt-search">${I.search}<input type="search" placeholder="Search emails, e.g. late payment" value="${h(g.q)}" oninput="LT.search(this.value)"></label>
-      <nav class="lt-catlist">${["All"].concat(cats).map((c) => `<button aria-pressed="${g.cat === c}" onclick="LT.go({cat:'${c.replace(/'/g, "\\'")}'})">${h(c)}<span>${c === "All" ? list.length : list.filter((t) => t.cat === c).length}</span></button>`).join("")}</nav>
-      <div class="em-sigbox"><div class="em-sighd"><b>Your signature</b><label class="em-sw"><input type="checkbox" ${sc.on ? "checked" : ""} onchange="LT.sigOn(this.checked)"><span>${sc.on ? "On" : "Off"}</span></label></div>
-        <div class="em-sigpv">${sigHTML(sc, true)}</div><button class="btn sm" onclick="LT.sigEdit()">Edit signature</button></div>
-    </aside><section class="lt-main">
-      <div class="em-top"><div class="lt-gtitle"><h2>${g.cat === "All" ? "All emails" : h(g.cat)}</h2><span>${shown.length} email${shown.length === 1 ? "" : "s"}</span></div></div>
-      <div id="emWho">${whoHTML()}</div>
-      <p class="em-help"><b>1.</b> Pick who it's for. <b>2.</b> Press <b>Open in Gmail</b> on an email. <b>3.</b> Change the <mark class="em-fill">[yellow]</mark> words. <b>4.</b> Send.</p>
-      <div class="em-list">${shown.map(({ e, i }) => `<article class="em-card">
-        <header><div><span class="lt-tag">${h(e.cat)}</span><h3>${h(e.title)}</h3><p>${h(e.when)}</p></div></header>
-        <div class="em-subj"><span>Subject</span><b>${emFill(e.subject, "html")}</b></div>
-        <div class="em-body" id="emb${i}">${emFill(emBody(e), "html")}</div>
-        <button class="em-more" onclick="LT.emMore(${i},this)">Show all</button>
-        <footer><button class="btn y" onclick="LT.emGmail(${i})">${I.mail}<span>Open in Gmail</span></button><button class="btn" onclick="LT.emCopy(${i},'all',this)">${I.copy}<span>Copy</span></button></footer>
-      </article>`).join("") || `<div class="lt-none">No emails match “${h(g.q)}”. Try a simpler word, like <b>payment</b> or <b>booking</b>.</div>`}</div>
-    </section></div>`;
+    hh += `<div class="ec ${es.phone ? "ec-reading" : ""}"><aside class="ec-side">
+      <div class="lt-seg" role="group" aria-label="Letters or emails"><button aria-pressed="false" onclick="LT.go({kind:'letter',cat:'All',q:''})">Letters</button><button aria-pressed="true">Emails</button></div>
+      <button class="btn y ec-new" onclick="LT.emOpen('new')">${I.plus}New email</button>
+      <label class="lt-search">${I.search}<input type="search" placeholder="Search emails" value="${h(g.q)}" oninput="LT.search(this.value)"></label>
+      <nav class="ec-list">${groups.filter(([, L]) => L.length).map(([cat, L]) => `<div class="ec-cat">${h(cat)}</div>${L.map(([k, e]) => `<button class="${k === es.key ? "on" : ""}" onclick="LT.emOpen('${k}')"><b>${h(e.title)}</b>${e.when ? `<span>${h(e.when)}</span>` : ""}</button>`).join("")}`).join("") || `<p class="muted" style="padding:8px">No emails match “${h(g.q)}”.</p>`}</nav>
+    </aside><section class="ec-main">
+      <button class="ec-back" onclick="LT.emBack()">${I.back}All emails</button>
+      <div class="ec-card">
+        <div class="ec-head"><h2>${es.key === "new" ? "New email" : h(t.title)}</h2>${t.mine ? `<button class="ec-link red" onclick="LT.emDelMine()">Delete</button>` : ""}</div>
+        <div id="emWho">${whoHTML()}</div>
+        <div class="ec-row"><span class="ec-l">Subject</span><input id="ecSubj" class="ec-subj" value="${h(es.subj)}" placeholder="Subject" oninput="LT.emEdit()"></div>
+        <div class="ec-body" id="ecBody" contenteditable="true" spellcheck="true" oninput="LT.emEdit()" onclick="LT.emMark(event)">${hiBr(es.body)}</div>
+        <div class="ec-sig">${sc.on ? `<div class="ec-sigin">${sigHTML(sc, true)}</div>` : `<p class="muted">No signature on this email.</p>`}
+          <div class="ec-sigacts"><button class="ec-link" onclick="LT.sigEdit()">Edit signature</button><button class="ec-link" onclick="LT.sigOn(${!sc.on})">${sc.on ? "Leave it off" : "Add my signature"}</button></div></div>
+        ${/\[[^\]\n]{1,80}\]/.test(es.subj + es.body) ? `<p class="ec-tip"><mark class="em-fill">[Yellow]</mark> words still need filling in. Click one to type over it.</p>` : ""}
+        <div class="ec-foot"><button class="btn y" onclick="LT.emGmail()">${I.mail}<span>Open in Gmail</span></button><button class="btn" onclick="LT.emCopy(this)">${I.copy}<span>Copy</span></button>
+          ${!t.mine || es.dirty ? `<button class="btn ec-save" onclick="LT.emSaveMine()">${I.plus}<span>${t.mine ? "Save changes" : "Save as my email"}</span></button>` : ""}</div>
+      </div></section></div>`;
     $("#main").innerHTML = hh;
   }
-  LT.emWho = (id) => { emC = id; emQ = ""; emOpen = false; emailsView(); if (!id) { const i = document.getElementById("emQ"); if (i) i.focus(); } };
-  LT.emList = (o) => { emOpen = o; const d = document.getElementById("emDrop"); if (d) d.hidden = !o; };
+  const readEditor = () => {
+    const s = document.getElementById("ecSubj"), b = document.getElementById("ecBody");
+    if (s) es.subj = s.value;
+    if (b) es.body = b.innerText.replace(/ /g, " ").replace(/\n{3,}$/, "\n\n");
+  };
+  LT.emEdit = () => { readEditor(); es.dirty = true; };
+  LT.emMark = (ev) => {
+    const m = ev.target.closest("mark.em-fill"); if (!m) return;
+    const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  };
+  LT.emOpen = (k) => {
+    if (es.dirty && k !== es.key && !confirm("Leave this email? Your changes to it will be lost.")) return;
+    load(k); es.phone = true; emailsView(); window.scrollTo(0, 0);
+  };
+  LT.emBack = () => { es.phone = false; emailsView(); };
+  LT.emWho = (id) => {
+    readEditor(); swapCustomer(id); es.q = ""; es.open = false; emailsView();
+    if (!id) { const i = document.getElementById("emQ"); if (i) i.focus(); }
+  };
+  LT.emList = (o) => { es.open = o; const d = document.getElementById("emDrop"); if (d) d.hidden = !o; };
   LT.emFind = (v) => {
-    emQ = v; emOpen = true;
-    const w = document.getElementById("emWho"); w.innerHTML = whoHTML();
+    es.q = v; es.open = true;
+    document.getElementById("emWho").innerHTML = whoHTML();
     const i = document.getElementById("emQ"); i.focus(); i.setSelectionRange(v.length, v.length);
   };
   LT.emKey = (ev) => {
     const d = document.getElementById("emDrop"); if (!d) return;
-    const bs = [...d.querySelectorAll("button")]; let k = bs.indexOf(document.activeElement);
-    if (ev.key === "ArrowDown") { ev.preventDefault(); LT.emList(true); (bs[k + 1] || bs[0])?.focus(); }
+    const bs = [...d.querySelectorAll("button")];
+    if (ev.key === "ArrowDown") { ev.preventDefault(); LT.emList(true); if (bs[0]) bs[0].focus(); }
     else if (ev.key === "Enter" && bs.length) { ev.preventDefault(); bs[0].click(); }
     else if (ev.key === "Escape") LT.emList(false);
   };
-  document.addEventListener("click", (ev) => { if (emOpen && !ev.target.closest(".em-pick")) LT.emList(false); });
+  document.addEventListener("click", (ev) => { if (es.open && !ev.target.closest(".em-pick")) LT.emList(false); });
   document.addEventListener("keydown", (ev) => {
     const d = document.getElementById("emDrop"); if (!d || !d.contains(document.activeElement)) return;
     const bs = [...d.querySelectorAll("button")], k = bs.indexOf(document.activeElement);
@@ -427,12 +466,11 @@
     if (ev.key === "Escape") { LT.emList(false); document.getElementById("emQ").focus(); }
   });
   LT.emSaveMail = () => {
-    const c = cust(emC), i = document.getElementById("emNewMail"), v = (i && i.value || "").trim();
+    const c = cust(es.c), i = document.getElementById("emNewMail"), v = (i && i.value || "").trim();
     if (!c) return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { alert("Please type a full email address, like name@gmail.com"); return; }
-    c.email = v; save(); toast("Email saved to " + c.name); emailsView();
+    readEditor(); c.email = v; save(); toast("Email saved to " + c.name); emailsView();
   };
-  LT.emMore = (i, b) => { const el = document.getElementById("emb" + i); const o = el.classList.toggle("open"); b.textContent = o ? "Show less" : "Show all"; };
   function copyText(t, btn, done, html) {
     const ok = () => { if (btn) { const sp = btn.querySelector("span") || btn, old = sp.textContent; sp.textContent = "Copied"; btn.classList.add("ok"); setTimeout(() => { sp.textContent = old; btn.classList.remove("ok"); }, 1600); } toast(done); };
     if (html && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
@@ -444,40 +482,59 @@
     }
     function fallback() { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { alert(t); } ta.remove(); }
   }
-  LT.emCopy = (i, what, btn) => {
-    const e = EM()[i]; if (!e) return;
-    const subj = emFill(e.subject);
-    if (what === "subject") return copyText(subj, btn, "Subject copied");
-    const c = sigCfg(), plainBody = emFill(emBody(e));
-    let html = null;
-    if (c.on) {
-      const L = emFill(e.body).replace(/\s+$/, "").split("\n");
-      while (L.length && (SIGF.test(L[L.length - 1]) || !L[L.length - 1].trim() || /^\[(your name|business name|business phone|business email|website)\]$/i.test(L[L.length - 1].trim()))) L.pop();
-      html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111">${h(L.join("\n")).replace(/\n/g, "<br>")}<br><br>${sigHTML(c)}</div>`;
-    }
-    copyText("Subject: " + subj + "\n\n" + plainBody, btn, "Email copied. Paste it into Gmail.", html ? `<p style="font-family:Arial,sans-serif"><b>Subject:</b> ${h(subj)}</p>` + html : null);
+  /* what goes to Gmail: the email as written, then the signature */
+  const fullText = () => { const b = es.body.replace(/\s+$/, ""); return b + (sigCfg().on ? (/,$/.test(b) ? "\n" : "\n\n") + sigText() : ""); };
+  LT.emGmail = () => {
+    readEditor();
+    const c = es.c ? cust(es.c) : null;
+    window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(c && c.email ? c.email : "") + "&su=" + encodeURIComponent(es.subj) + "&body=" + encodeURIComponent(fullText()), "_blank", "noopener");
   };
-  LT.emGmail = (i) => {
-    const e = EM()[i]; if (!e) return;
-    const c = emC ? cust(emC) : null;
-    window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(c && c.email ? c.email : "") + "&su=" + encodeURIComponent(emFill(e.subject)) + "&body=" + encodeURIComponent(emFill(emBody(e))), "_blank", "noopener");
+  LT.emCopy = (btn) => {
+    readEditor();
+    const sc = sigCfg();
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111">${h(es.body.replace(/\s+$/, "")).replace(/\n/g, "<br>")}${sc.on ? (/,\s*$/.test(es.body) ? "<br>" : "<br><br>") + sigHTML(sc) : ""}</div>`;
+    copyText(fullText(), btn, "Email copied. Paste it into the message in Gmail.", html);
   };
-  LT.sigOn = (on) => { DB.settings.emailSig = Object.assign({}, DB.settings.emailSig || {}, { on }); save(); emailsView(); };
+  /* his own emails, saved with {{fields}} so they work for any customer */
+  LT.emSaveMine = () => {
+    readEditor();
+    const t = srcOf(es.key);
+    const back = (s) => {
+      const c = es.c ? cust(es.c) : null;
+      if (c) {
+        const first = String(c.name || "").replace(/^Sample:\s*/, "").split(" ")[0];
+        if (c.name) s = s.split(c.name).join("{{Customer name}}");
+        if (first) s = s.split(first).join("{{Customer first name}}");
+      }
+      return s.split("[name]").join("{{Customer first name}}").split("[customer's name]").join("{{Customer name}}");
+    };
+    const title = prompt("Name this email so you can find it again:", t.mine ? t.title : (es.key === "new" ? (es.subj || "My email") : t.title + " (mine)"));
+    if (title === null) return;
+    const rec = { title: title.trim() || "My email", subject: back(es.subj), body: back(es.body), when: "" };
+    if (t.mine) Object.assign(MINE().find((x) => "m" + x.id === es.key), rec);
+    else { rec.id = uid(); MINE().unshift(rec); es.key = "m" + rec.id; }
+    es.dirty = false; save(); toast("Saved under My emails"); emailsView();
+  };
+  LT.emDelMine = () => {
+    if (!confirm("Delete this email from My emails?")) return;
+    DB.settings.myEmails = MINE().filter((x) => "m" + x.id !== es.key); es.key = ""; save(); toast("Email deleted"); emailsView();
+  };
+  /* ---------- signature editor ---------- */
+  LT.sigOn = (on) => { readEditor(); DB.settings.emailSig = Object.assign({}, DB.settings.emailSig || {}, { on }); save(); emailsView(); };
   function sigForm() {
     const v = (k) => (document.getElementById("sg_" + k) || {}).value || "";
-    return { on: true, name: v("name").trim(), title: v("title").trim(), phone: v("phone").trim(), email: v("email").trim(), web: v("web").trim(), logo: !!(document.getElementById("sg_logo") || {}).checked };
+    return { on: true, name: v("name").trim(), title: v("title").trim(), phone: v("phone").trim(), email: v("email").trim(), web: v("web").trim(), tag: v("tag").trim(), logo: !!(document.getElementById("sg_logo") || {}).checked };
   }
   LT.sigEdit = () => {
+    if (document.getElementById("ecBody")) readEditor();
     const c = sigCfg();
-    const f = (k, l, ph, t = "text") => `<label class="fl">${l}<input id="sg_${k}" type="${t}" value="${h(c[k])}" placeholder="${h(ph)}" oninput="LT.sigLive()"></label>`;
+    const f = (k, l, ph, t = "text", span) => `<label class="fl${span ? " span2" : ""}">${l}<input id="sg_${k}" type="${t}" value="${h(c[k])}" placeholder="${h(ph)}" oninput="LT.sigLive()"></label>`;
     modal("Email signature", "email", `<div class="f f2">
-      ${f("name", "Your name", "Ijariah Outram")}${f("title", "Job title", "Owner")}${f("phone", "Phone", "246-822-3288", "tel")}${f("email", "Email", "outrammixers@gmail.com", "email")}${f("web", "Website", "outramsolutions.com")}
-      <label class="fl em-chk"><span><input id="sg_logo" type="checkbox" ${c.logo ? "checked" : ""} onchange="LT.sigLive()"> Show the Outram logo</span><small class="muted">The logo shows when you use Copy, or a signature saved in Gmail.</small></label>
+      ${f("name", "Your name", "Ijariah Outram")}${f("title", "Job title", "Owner")}${f("phone", "Phone", "246-822-3288", "tel")}${f("email", "Email", "outrammixers@gmail.com", "email")}${f("web", "Website", "outramsolutions.com")}${f("tag", "Line under the logo", "Mixer rental · Repairs · Asphalt")}
+      <label class="fl em-chk span2"><span><input id="sg_logo" type="checkbox" ${c.logo ? "checked" : ""} onchange="LT.sigLive()"> Show the Outram logo</span></label>
       <div class="span2"><div class="em-sigtitle">Preview</div><div class="em-sigbig" id="sgPv">${sigHTML(c, true)}</div></div>
-      <div class="span2 em-gmailhow"><b>Want it on every email you send from Gmail?</b>
-        <ol><li>Tap <b>Copy for Gmail</b> below.</li><li>In Gmail on a computer, click the gear, then <b>See all settings</b>.</li><li>Scroll to <b>Signature</b>, click <b>Create new</b>, name it Outram, and paste.</li><li>Scroll to the bottom and click <b>Save changes</b>.</li></ol>
-        <p class="muted">If you do this, turn the signature <b>Off</b> here so it doesn't show up twice.</p></div></div>`,
-      `<button class="btn" onclick="LT.sigCopy(this)">${I.copy}<span>Copy for Gmail</span></button><button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="LT.sigSave()">Save signature</button>`);
+      <div class="span2 em-gmailhow"><b>Good to know</b><p>Every email here gets this signature, including new ones you write. <b>Open in Gmail</b> adds it as plain text, because Gmail won't take pictures that way. Use <b>Copy</b> and paste into Gmail to send it with the logo.</p></div></div>`,
+      `<button class="btn" onclick="LT.sigCopy(this)">${I.copy}<span>Copy signature</span></button><button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="LT.sigSave()">Save signature</button>`);
   };
   LT.sigLive = () => { const p = document.getElementById("sgPv"); if (p) p.innerHTML = sigHTML(sigForm(), true); };
   LT.sigSave = () => {
@@ -486,7 +543,7 @@
     DB.settings.emailSig = Object.assign({}, c, { on: (DB.settings.emailSig || {}).on !== false });
     save(); closeM(); toast("Signature saved"); if (g.kind === "email") emailsView();
   };
-  LT.sigCopy = (btn) => { const c = document.getElementById("sg_name") ? sigForm() : sigCfg(); copyText(sigText(c), btn, "Signature copied. Paste it into Gmail's signature box.", sigHTML(c)); };
+  LT.sigCopy = (btn) => { const c = document.getElementById("sg_name") ? sigForm() : sigCfg(); copyText(sigText(c), btn, "Signature copied.", sigHTML(c)); };
   function tplDoc(t) { return { kind: t.kind, name: t.name, blocks: t.blocks, design: t.design, subject: t.subject, preheader: t.preheader, vals: {}, fill: {} }; }
   LT.go = (o) => { Object.assign(g, o); V.letters(); };
   let qT;

@@ -547,3 +547,54 @@ mark.em-fill{background:#FFF0B8;color:#5a4200;border-radius:4px;padding:0 3px;fo
 .em-gmailhow ol{margin:8px 0 6px;padding-left:20px;display:grid;gap:3px}
 .em-gmailhow p{margin:0;font-size:13px}
 @media (max-width:599px){.em-to{padding:10px 12px}.em-to .btn{margin-left:auto}.em-opt{display:none}.em-noemail input{min-width:0;flex:1}}
+
+/* ---- emails: simple list + one email open ---- */
+.ec{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start}
+.ec-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+.ec-new{justify-content:center}
+.ec-new svg{width:18px;height:18px}
+.ec-list{display:flex;flex-direction:column;max-height:calc(100vh - 250px);overflow:auto;padding-right:4px}
+.ec-cat{font-size:12.5px;font-weight:700;color:var(--mut);padding:14px 10px 4px}
+.ec-cat:first-child{padding-top:4px}
+.ec-list button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:1px;border-left:3px solid transparent;font:inherit}
+.ec-list button b{font-weight:600;font-size:14.5px}
+.ec-list button span{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-list button:hover{background:#fff}
+.ec-list button.on{background:#fff;border-left-color:var(--y);box-shadow:0 1px 0 var(--line)}
+.ec-back{display:none}
+.ec-card{background:#fff;border-radius:var(--r);box-shadow:0 1px 0 var(--line),0 8px 24px rgba(21,21,21,.05);padding:22px 26px}
+.ec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.ec-head h2{margin:0;font-size:20px}
+.ec-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1.5px solid #f0ece2;flex-wrap:wrap}
+.ec-l{width:58px;flex:0 0 58px;font-size:13.5px;color:var(--mut);font-weight:600}
+.ec-to{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.ec-to b{font-size:15.5px}.ec-to span{font-size:14px;color:#444}
+.ec-row .em-pick{min-width:200px}
+.ec-row .em-pick input{border-color:transparent;background:#faf7ef}
+.ec-subj{flex:1;min-width:0;border:0;font:inherit;font-size:15.5px;font-weight:600;padding:6px 0;background:none;outline:none}
+.ec-body{white-space:pre-wrap;font-size:15px;line-height:1.65;padding:16px 2px 10px;min-height:180px;outline:none;overflow-wrap:anywhere}
+.ec-body:focus{box-shadow:inset 0 0 0 0 transparent}
+.ec-body mark.em-fill{cursor:text}
+.ec-sig{border-top:1.5px dashed var(--line);padding-top:14px;margin-top:4px}
+.ec-sigin{pointer-events:none}
+.ec-sigacts{display:flex;gap:18px;margin-top:10px}
+.ec-link{border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--k);text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px}
+.ec-link.red{color:var(--bad);text-decoration-color:#f3c4c4}
+.ec-tip{font-size:13.5px;color:#555;margin:14px 0 0}
+.ec-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1.5px solid #f0ece2}
+.ec-foot .btn svg{width:18px;height:18px}
+.ec-foot .btn.ok{background:#1f9d55;color:#fff;box-shadow:none}
+.ec-foot .ec-save{margin-left:auto}
+@media (max-width:900px){
+ .ec{grid-template-columns:1fr}
+ .ec-side{position:static}
+ .ec-list{max-height:none}
+ .ec .ec-main{display:none}
+ .ec.ec-reading .ec-side{display:none}
+ .ec.ec-reading .ec-main{display:block}
+ .ec-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-weight:600;padding:0 0 12px;cursor:pointer}
+ .ec-back svg{width:18px;height:18px}
+}
+@media (max-width:599px){.ec-card{padding:16px}.ec-l{width:100%;flex-basis:100%}.ec-row{gap:4px}.ec-foot .btn{flex:1 1 auto;justify-content:center}.ec-foot .ec-save{margin-left:0}}
+
+.ec-sigin table,.em-sigbig table{width:auto!important;border-collapse:collapse;margin:0}.ec-sigin td,.em-sigbig td{border:0!important;background:none!important;white-space:normal}
