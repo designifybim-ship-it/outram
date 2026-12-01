@@ -1105,6 +1105,10 @@ button.g-tile:hover img{transform:scale(1.04)}
   .hero.photo-hero{background-size:auto 46%;background-position:88% calc(100% - 40px);padding:110px 0 330px}
   .hero.photo-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 52%,rgba(255,196,0,.55) 60%,rgba(255,196,0,0) 70%)!important}
 }
+@media (min-width:601px) and (max-width:900px){
+  .hero.photo-hero{background-size:auto 50%;background-position:center calc(100% - 30px)}
+  .hero.photo-hero::before{background:linear-gradient(180deg,#FFC400 0%,#FFC400 48%,rgba(255,196,0,.55) 58%,rgba(255,196,0,0) 70%)!important}
+}
 /* reviews: calmer cards, no green */
 .revs{gap:22px}
 .rev,.rev.wa{border-top:0;border-radius:18px;padding:28px 26px 22px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 32px -20px rgba(0,0,0,.28);position:relative;overflow:hidden}
