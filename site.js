@@ -508,7 +508,7 @@
         '<div class="mx-body"><div class="mx-top"><h3>' + X.esc(m.name) + '</h3><p class="mx-price">' + X.price(m) + "</p></div>" +
         (m.model ? '<p class="mx-model">' + X.esc(m.model) + "</p>" : "") +
         (m.desc ? '<p class="mx-desc">' + X.esc(m.desc) + "</p>" : "") +
-        '<p class="mx-free"><span class="dot"></span>' + X.esc(m.free || X.freeFrom(m)) + "</p>" +
+        '<p class="mx-free"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M2.5 7h11v9.5h-11z"/><path class="y" d="M13.5 9.5h4l3.5 3.8v3.2h-7.5z"/><circle class="o w" cx="6.5" cy="17.5" r="1.8"/><circle class="o w" cx="17" cy="17.5" r="1.8"/></svg><span>' + X.esc(m.free || X.freeFrom(m)) + "</span></p>" +
         '<a class="btn btn-black" href="' + href + '">Enquire</a></div></article>';
     };
     X.saleCard = function (l) {
