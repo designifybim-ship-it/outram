@@ -1876,3 +1876,11 @@ button.g-tile picture{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.mx-diag .lb i::after{animation:none;opacity:0}}
 @media (max-width:900px){.spot.big{grid-template-columns:1fr;gap:20px}.mx-diag{max-width:620px;margin:10px auto 40px}}
 @media (max-width:560px){.mx-diag .lb em{font-size:11.5px;padding:5px 9px}.mx-diag .lb.up em{bottom:26px}.mx-diag .lb.up em::after{height:19px}.mx-diag .lb.down em{top:26px}.mx-diag .lb.down em::after{height:19px}.mx-diag .lb i{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}.mx-diag .lb.al em{transform:translateX(-14px)}.mx-diag .lb.al em::after{left:14px}.mx-diag .lb.ar em{transform:translateX(calc(-100% + 14px))}.mx-diag .lb.ar em::after{right:13px}}
+/* gallery viewer: steady box while a photo loads */
+.lightbox figure.loading{min-width:min(320px,80vw);min-height:min(400px,70vh);justify-content:center}
+.lightbox figure.loading::before{content:"";width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#FFC000;animation:lb-spin .8s linear infinite}
+.lightbox figure.loading img{display:none}
+.lightbox figure:not(.loading) img{animation:lb-in .25s ease-out}
+@keyframes lb-spin{to{transform:rotate(360deg)}}
+@keyframes lb-in{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lightbox figure:not(.loading) img{animation:none}}
