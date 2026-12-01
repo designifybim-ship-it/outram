@@ -592,6 +592,39 @@
     return true;
   }
 
+  /* ---------- save booking to Firestore (dashboard) ---------- */
+  function firebaseSubmit() {
+    var C = window.OUTRAM_FIREBASE || {};
+    if (!C.apiKey || !C.projectId || String(C.apiKey).indexOf("PASTE") === 0 || !window.fetch) return;
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(C.projectId) + "/databases/(default)/documents/submissions?key=" + encodeURIComponent(C.apiKey);
+    var S = function (v) { return { stringValue: String(v || "") }; };
+    var fields = {
+      ref:     S(state.ref),
+      svc:     S(svc()),
+      count:   S(state.count),
+      mixer:   S(mixerText()),
+      dur:     S(radio("dur")),
+      build:   S(checks("build").join(", ")),
+      whose:   S(radio("whose")),
+      issue:   S(checks("issue").join(", ")),
+      asph:    S(checks("asph").join(", ")),
+      notes:   S(val("notes")),
+      date:    S(state.date || ""),
+      win:     S(asapOn() ? "asap" : radio("win")),
+      parish:  S(val("parish")),
+      addr:    S(val("addr")),
+      access:  S(val("access")),
+      clear:   S(isOn("clear") ? "yes" : ""),
+      name:    S(val("name")),
+      phone:   S(val("phone")),
+      email:   S(val("email")),
+      pref:    S(radio("pref")),
+      created: S(new Date().toISOString()),
+      status:  S("pending")
+    };
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fields }) }).catch(function () { /* silent — WhatsApp is the primary channel */ });
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (state.step < 6) {
@@ -604,6 +637,7 @@
     if (!finalCheck()) return;
     var url = waUrl();
     if (window.outramTrack) window.outramTrack("booking");
+    firebaseSubmit();
     window.open(url, "_blank", "noopener");
     finish(url);
   });

@@ -44,6 +44,21 @@ service cloud.firestore {
       allow read, delete: if isOwner();
     }
 
+    // Online booking submissions from the website form. Anyone can submit a booking;
+    // only owners can read, update (accept/dismiss) or delete them.
+    match /submissions/{subId} {
+      allow create: if true
+        && request.resource.data.keys().hasOnly(['ref', 'svc', 'count', 'mixer', 'dur', 'build', 'whose', 'issue', 'asph', 'notes', 'date', 'win', 'parish', 'addr', 'access', 'clear', 'name', 'phone', 'email', 'pref', 'created', 'status'])
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 20
+        && request.resource.data.svc is string && request.resource.data.svc.size() <= 30
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.status is string && request.resource.data.status == 'pending'
+        && request.resource.data.created is string && request.resource.data.created.size() <= 40;
+      allow read, update, delete: if isOwner();
+    }
+
     // Daily visit counts from the website (no personal data). Visitors can only add to today's
     // counters, a couple of fields at a time; only owners can read them in the dashboard.
     match /stats/{day} {
