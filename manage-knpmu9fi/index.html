@@ -108,6 +108,7 @@ td .act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .banner{display:flex;gap:14px;align-items:center;background:#fff8e1;border:1.5px solid #ffe08a;border-radius:14px;padding:12px 16px;margin-bottom:18px}
 .banner svg{width:34px;height:34px;flex:0 0 34px}
 .banner .btn{margin-left:auto}
+.banner .bx{background:none;border:none;font-size:20px;cursor:pointer;color:#9a8c6c;padding:0 2px;margin-left:8px;line-height:1;flex:0 0 auto}.banner .bx:hover{color:#111}
 .list .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ece2}
 .list .row:last-child{border-bottom:0}
 .list .row .m{flex:1;min-width:0}
@@ -399,6 +400,10 @@ function save(){updBk();if(window.cloudSave)window.cloudSave()}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
 function updBk(){const e=$('#lastBk');if(!e)return;e.textContent=DB.lastBackup?'Last backup '+fd(DB.lastBackup.slice(0,10)):'No backup yet'}
 
+/* banner dismiss */
+function bannerOff(k){try{const v=localStorage.getItem('outram-b-'+k);if(!v)return false;return Date.now()-Number(v)<30*864e5}catch(e){return false}}
+function closeBanner(k,btn){try{localStorage.setItem('outram-b-'+k,String(Date.now()))}catch(e){}const b=btn.closest('.banner');if(b)b.remove()}
+
 /* lookups */
 const cust=id=>DB.customers.find(c=>c.id===id);
 const mixer=id=>DB.mixers.find(m=>m.id===id);
@@ -454,8 +459,8 @@ V.home=function(){
  const bkOld=!DB.lastBackup||(Date.now()-new Date(DB.lastBackup))>7*864e5;
  const isEmpty=!DB.customers.length&&!DB.mixers.length&&!DB.bookings.length;
  let h=hdr(`${greet}${first?', '+esc(first):''}`,new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),`<button class="btn y" onclick="editBooking()">${ic('booking-calendar','k')}New booking</button><button class="btn k" onclick="editDoc(null,'invoice')">${ic('invoice','b')}New invoice</button>`);
- if(isEmpty)h+=`<div class="banner">${ic('info')}<div><b>Welcome to your dashboard.</b> Start by adding your mixers, then your customers and bookings. Want to look around first? Load some sample data and clear it later in Settings.</div><button class="btn sm" onclick="addMixer()">Add a mixer</button></div>`;
- else if(bkOld)h+=`<div class="banner">${ic('share-social')}<div><b>Keep a backup.</b> Everything is saved to your Outram account online. Download a backup file now and then as an extra copy.</div><button class="btn sm y" onclick="exportData()">Download backup</button></div>`;
+ if(isEmpty&&!bannerOff('welcome'))h+=`<div class="banner">${ic('info')}<div><b>Welcome to your dashboard.</b> Start by adding your mixers, then your customers and bookings. Want to look around first? Load some sample data and clear it later in Settings.</div><button class="btn sm" onclick="addMixer()">Add a mixer</button><button class="bx" onclick="closeBanner('welcome',this)" aria-label="Close">&times;</button></div>`;
+ else if(bkOld&&!bannerOff('backup'))h+=`<div class="banner">${ic('share-social')}<div><b>Keep a backup.</b> Everything is saved to your Outram account online. Download a backup file now and then as an extra copy.</div><button class="btn sm y" onclick="exportData()">Download backup</button><button class="bx" onclick="closeBanner('backup',this)" aria-label="Close">&times;</button></div>`;
  h+=`<div class="sect-t">What do you want to do?</div><div class="todo">${[
   ['booking-calendar','Book a mixer','Someone wants to rent','editBooking()'],
   ['invoice','Send a bill','Make an invoice','editDoc(null,\'invoice\')'],
