@@ -1842,3 +1842,20 @@ button.g-tile picture{display:block;width:100%;height:100%}
   .banner.photo-hero::before{background:linear-gradient(180deg,#FFC400 0,#FFC400 calc(100% - 50vw - 10px),rgba(255,196,0,.55) calc(100% - 50vw + 24px),rgba(255,196,0,0) calc(100% - 50vw + 80px))!important}
   .banner.photo-hero[style*="asphalt-banner"]{background-size:200% auto;background-position:right bottom}
 }
+/* page not found: a lost map pin that bobs and wonders */
+.nf-art{display:flex;justify-content:center;align-items:center}
+.nf-ic{width:210px;height:210px;--sw:2.4px}
+.nf-ic .nf-shadow{fill:rgba(21,21,21,.16)}
+.nf-ic .nf-dot{fill:currentColor}
+.nf-ic .nf-pin{animation:nf-bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.nf-ic .nf-shadow{animation:nf-shadow 2.4s ease-in-out infinite}
+.nf-ic .nf-q{animation:nf-tilt 2.4s ease-in-out infinite}
+@keyframes nf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2px)}}
+@keyframes nf-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.7);opacity:.6}}
+@keyframes nf-tilt{0%,30%,100%{transform:rotate(0)}45%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}75%{transform:rotate(0)}}
+@media (max-width:900px){.nf-ic{width:140px;height:140px}.nf-art{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.nf-ic *{animation:none!important}}
+@media (min-width:901px){.banner-grid:has(.nf-art){grid-template-columns:1.4fr .6fr}}
+.nf-ic{--sw:4px}
+.nf-ic .nf-dot{r:.45px}
+@media (max-width:900px){.nf-ic{--sw:3px}}
