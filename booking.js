@@ -568,7 +568,7 @@
     if (backBtn) backBtn.hidden = state.step === 1;
     var last = state.step === 6;
     if (emailBtn) { emailBtn.hidden = !last; if (last) emailBtn.href = mailUrl(); }
-    if (nextBtn) nextBtn.innerHTML = last ? "Send booking &rsaquo;" : "Continue &rsaquo;";
+    if (nextBtn) nextBtn.innerHTML = last ? "Send on WhatsApp &rsaquo;" : "Continue &rsaquo;";
     if (last) renderReview();
     renderSummary();
   }
@@ -622,7 +622,7 @@
       created: S(new Date().toISOString()),
       status:  S("pending")
     };
-    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fields }) })
+    return fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: fields }) })
       .then(function (r) { return r.ok; }, function () { return false; });
   }
 
@@ -635,19 +635,13 @@
       go(state.step + 1);
       return;
     }
-    if (!finalCheck() || sending) return;
+    if (!finalCheck()) return;
     var url = waUrl();
-    sending = true;
-    if (nextBtn) { nextBtn.disabled = true; nextBtn.innerHTML = "Sending&hellip;"; }
-    clearErr();
-    firebaseSubmit().then(function (ok) {
-      sending = false;
-      if (nextBtn) nextBtn.disabled = false;
-      if (ok && window.outramTrack) window.outramTrack("booking");
-      finish(url, ok);
-    });
+    if (window.outramTrack) window.outramTrack("booking");
+    firebaseSubmit(); /* copy to the dashboard */
+    window.open(url, "_blank", "noopener"); /* and to WhatsApp */
+    finish(url);
   });
-  var sending = false;
   if (emailBtn) emailBtn.addEventListener("click", function (e) {
     if (!finalCheck()) { e.preventDefault(); return; }
     emailBtn.href = mailUrl();
@@ -655,18 +649,14 @@
 
   /* ---------- done ---------- */
   var lastBooking = null;
-  function finish(url, ok) {
+  function finish(url) {
     lastBooking = { url: url, ref: state.ref, svc: svcInfo() ? svcInfo().name : "", date: state.date, win: asapOn() ? "" : radio("win"), site: siteText() };
     state.done = true;
     clearStore();
     var m = $("#done-msg");
-    if (m) m.textContent = ok
-      ? "Thanks! We've got your booking " + state.ref + ". We'll be in touch to confirm the rate and availability. Questions? Call 246-822-3288."
-      : "We couldn't send your booking just now. Tap the button below to send it on WhatsApp instead, or call 246-822-3288.";
-    var h2 = doneEl ? $("h2", doneEl) : null;
-    if (h2) h2.textContent = ok ? "Booking sent" : "Almost there";
+    if (m) m.textContent = "Thanks! Your request " + state.ref + " is on its way to us on WhatsApp. If WhatsApp didn't open, tap the button below, or call 246-822-3288.";
     var wa = $("#done-wa");
-    if (wa) { wa.href = url; wa.hidden = !!ok; }
+    if (wa) wa.href = url;
     var ics = $("#done-ics");
     if (ics) ics.hidden = !lastBooking.date;
     render();
@@ -694,7 +684,7 @@
     }
     lines.push("SUMMARY:" + icsEsc("Outram: " + b.svc + " (awaiting confirmation)"));
     if (b.site) lines.push("LOCATION:" + icsEsc(b.site));
-    lines.push("DESCRIPTION:" + icsEsc("Ref " + b.ref + ". Outram will confirm with you. Questions? 246-822-3288"));
+    lines.push("DESCRIPTION:" + icsEsc("Ref " + b.ref + ". Outram will confirm on WhatsApp. Questions? 246-822-3288"));
     lines.push("END:VEVENT", "END:VCALENDAR");
     var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
     var a = doc.createElement("a");
