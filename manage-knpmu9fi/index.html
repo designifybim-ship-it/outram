@@ -991,8 +991,8 @@ function editListing(id){const l=id?(DB.listings||[]).find(x=>x.id===id):{title:
  <div class="span2 l-prev" id="l_prev">${LPH?`<img src="${LPH}" alt="">`:''}</div></div>
  <p class="meta" style="margin:10px 0 0">If you leave the price blank, the website shows "Message for price".</p>`,
  `${id?`<button class="btn red" onclick="delListing('${id}')">Delete</button>`:''}<button class="btn" onclick="closeM()">Cancel</button><button class="btn y" onclick="saveListing(${id?`'${id}'`:''})">Save listing</button>`)}
-function shrinkPhoto(f,done,maxStart){const url=URL.createObjectURL(f);const img=new Image();
- img.onload=()=>{let q=.82,max=maxStart||1400,out='';for(let i=0;i<5;i++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<600000)break;q=Math.max(.5,q-.1);max=Math.round(max*.8)}
+function shrinkPhoto(f,done,maxStart,limit){const url=URL.createObjectURL(f);const img=new Image();
+ img.onload=()=>{let q=.82,max=maxStart||1400,out='';for(let i=0;i<5;i++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<(limit||600000))break;q=Math.max(.5,q-.1);max=Math.round(max*.8)}
   URL.revokeObjectURL(url);done(out)};
  img.onerror=()=>{URL.revokeObjectURL(url);alert('That file isn\'t a photo this browser can open. Try a JPG or PNG.')};img.src=url}
 function lPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;shrinkPhoto(f,out=>{LPH=out;const p=document.getElementById('l_prev');if(p)p.innerHTML=`<img src="${out}" alt="">`})}
@@ -1015,9 +1015,9 @@ window.startApp=function(){nav();updBk();window.addEventListener('hashchange',re
  save();render()}})();
 
 </script>
-<script src="letters-tpl.js?v=9e30fe03"></script>
+<script src="letters-tpl.js?v=def53efe"></script>
 <script src="emails.js?v=49fa3199"></script>
-<script src="letters.js?v=ebb9a6c6"></script>
+<script src="letters.js?v=f3ab98de"></script>
 <script src="mobile.js?v=dd3c7240"></script>
 <script src="../firebase-config.js"></script>
 <script type="module">
@@ -1098,7 +1098,9 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     const snaps = await Promise.all(COLLS.map((c) => getDocs(pc(c))));
     const priv = new Map();
     snaps.forEach((s, i) => s.forEach((d) => {
-      const r = JSON.parse(d.data().data);
+      let r = null;
+      try { r = JSON.parse(d.data().data); } catch (e) { console.warn("Outram: skipped a record that couldn't be read", COLLS[i], d.id, e); }
+      if (!r || typeof r !== "object") return;
       out[COLLS[i]].push(r);
       priv.set(COLLS[i] + "/" + d.id, d.data().data);
     }));
@@ -1214,6 +1216,10 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
       const pubNow = JSON.stringify(pub);
       if (pubNow !== syncedPublic) ops.push(["set", pubRef, { ...pub, updated: new Date().toISOString() }, "pub", pubNow, "pub"]);
 
+      const MAXDOC = 950000, tooBig = [];
+      for (let i = ops.length - 1; i >= 0; i--) {
+        if (ops[i][2] && JSON.stringify(ops[i][2]).length > MAXDOC) { tooBig.push(ops[i][3]); ops.splice(i, 1); }
+      }
       const chunks = [];
       let cur = [], bytes = 0;
       ops.forEach((o) => {
@@ -1235,7 +1241,11 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
           else if (where === "pub") syncedPublic = v;
         });
       }
-      status("All changes saved", "ok");
+      if (tooBig.length) {
+        const what = tooBig.some((k) => String(k).startsWith("letters/")) ? "A letter" : "One item";
+        status(what + " is too big to save. Remove a photo from it.", "bad");
+        if (window.toast) window.toast(what + " has too many big photos to save. Remove one and save again.");
+      } else status("All changes saved", "ok");
     } catch (err) {
       console.warn("Outram: save failed, will retry", err);
       status("Not saved yet. Retrying…", "bad");
@@ -1257,7 +1267,7 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
 
   /* pick up changes made on another device when he comes back to this tab */
   document.addEventListener("visibilitychange", async () => {
-    if (document.hidden || !started || pending || saving) return;
+    if (document.hidden || !started || pending || saving || failed) return;
     if (Date.now() - lastPull < 30000) return;
     if (document.getElementById("ov").classList.contains("show")) return;
     try { await pull(); window.updBk(); window.renderKeep(); status("Up to date", "ok"); window.importSubmissions(); } catch (e) { /* keep working on what's loaded */ }

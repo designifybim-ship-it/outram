@@ -1062,7 +1062,7 @@ ${c.tag ? `<tr><td style="padding:6px 0 0;font-size:11.5px;color:#8a8a8a">${h(c.
       if (a === "fillb") { const b = DB.bookings.find((x) => x.id === t.value); ed.doc.fill = Object.assign({}, ed.doc.fill, { b: t.value || undefined, c: b ? b.customerId : ed.doc.fill.c }); changed(true); drawPanel(); return; }
       if (a === "filld") { const d = DB.docs.find((x) => x.id === t.value); ed.doc.fill = Object.assign({}, ed.doc.fill, { d: t.value || undefined, c: d ? d.customerId : ed.doc.fill.c, b: d && d.bookingId ? d.bookingId : ed.doc.fill.b }); changed(true); drawPanel(); return; }
       if (a === "setchk") { const b = B(ed.sel); b[t.dataset.k] = t.checked; changed(true); return; }
-      if (a === "upload") { const f = t.files && t.files[0]; if (!f) return; shrinkPhoto(f, (out) => { const b = B(ed.sel); b.src = out; changed(true); drawInsp(); }, 1200); }
+      if (a === "upload") { const f = t.files && t.files[0]; if (!f) return; shrinkPhoto(f, (out) => { const b = B(ed.sel); b.src = out; changed(true); drawInsp(); }, 1200, 280000); }
     });
     root.addEventListener("paste", (e) => {
       const ce = e.target.closest && e.target.closest("[contenteditable=true]"); if (!ce) return;
