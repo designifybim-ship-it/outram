@@ -1088,7 +1088,8 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
 
   /* ---------- load everything ---------- */
   async function pull() {
-    const out = { customers: [], mixers: [], bookings: [], docs: [], payments: [], expenses: [], articles: [], listings: [] };
+    const out = { listings: [] };
+    COLLS.forEach((c) => { out[c] = []; });
     const m = await getDoc(mainRef);
     const md = m.exists() ? m.data() : {};
     const main = md.data ? JSON.parse(md.data) : {};
