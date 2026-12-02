@@ -333,7 +333,7 @@ label.fl{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="letters.css?v=0437eda3">
+<link rel="stylesheet" href="letters.css?v=b7379654">
 <link rel="stylesheet" href="extras.css?v=685ef72a">
 <link rel="stylesheet" href="responsive.css?v=68a36ba0">
 </head>
@@ -429,6 +429,8 @@ function wa(phone,text){const n=waNum(phone);window.open('https://wa.me/'+n+'?te
 const PAGES=[['home','Home','growth-chart'],['bookings','Bookings','agreement-clipboard'],['calendar','Calendar','booking-calendar'],['customers','Customers','customers'],['agreements','Agreements','agreement-clipboard'],['mixers','Mixers','concrete-mixer'],['docs','Quotes & invoices','invoice'],['payments','Payments & receipts','cash-payment'],['expenses','Expenses','receipt'],['cash','Count cash','cash'],['visits','Website visitors','visitors'],['settings','Settings & backup','toolbox']];
 function nav(){$('#nav').innerHTML=PAGES.map(([k,t,i])=>`<a href="#${k}" data-k="${k}"><span class="ico-w">${ic(i,'b')}</span><span class="ico-k">${ic(i,'k')}</span>${t}</a>`).join('')}
 function page(){return (location.hash||'#home').slice(1).split('/')[0]||'home'}
+function renderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
+window.renderKeep=renderKeep;
 function render(){const p=page();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===p));$('#side').classList.remove('open');(V[p]||V.home)();window.scrollTo(0,0)}
 function hdr(title,sub,acts=''){return`<div class="top"><button class="btn icon menu" onclick="document.getElementById('side').classList.add('open')" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="#151515" stroke-width="2" stroke-linecap="round"/></svg></button><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="acts">${acts}</div></div>`}
 function emptyBox(icon,t,btn=''){return`<div class="empty">${ic(icon)}<div>${t}</div>${btn?`<div style="margin-top:12px">${btn}</div>`:''}</div>`}
@@ -965,7 +967,7 @@ function importSubmissions(){
   s.status='imported';
   if(window.updateSubmission)window.updateSubmission(s.id,{status:'imported'}).catch(()=>{});
  });
- if(n){save();render();toast(n===1?'1 new booking from the website':n+' new bookings from the website')}
+ if(n){save();renderKeep();toast(n===1?'1 new booking from the website':n+' new bookings from the website')}
  return n
 }
 window.importSubmissions=importSubmissions;
@@ -1258,7 +1260,7 @@ function start({ initializeApp }, { getAuth, onAuthStateChanged, signInWithEmail
     if (document.hidden || !started || pending || saving) return;
     if (Date.now() - lastPull < 30000) return;
     if (document.getElementById("ov").classList.contains("show")) return;
-    try { await pull(); window.updBk(); window.render(); status("Up to date", "ok"); window.importSubmissions(); } catch (e) { /* keep working on what's loaded */ }
+    try { await pull(); window.updBk(); window.renderKeep(); status("Up to date", "ok"); window.importSubmissions(); } catch (e) { /* keep working on what's loaded */ }
   });
 
   window.cloudSignOut = async () => {
