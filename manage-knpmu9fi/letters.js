@@ -204,6 +204,7 @@
     const row = (n, t) => t ? `<span class="lt-cr">${cic(n, v)}<span>${h(t)}</span></span>` : "";
     const contact = `<div class="lt-contact"><div class="lt-cl">${row("location", s.address)}</div><div class="lt-cl">${row("phone", s.phone)}${row("email", s.email)}</div><div class="lt-cl">${row("globe", s.website)}</div></div>`;
     const oneLine = `<div class="lt-cl wrap">${row("location", s.address)}${row("phone", s.phone)}${row("email", s.email)}${row("globe", s.website)}</div>`;
+    if (d.head === "clean") return `<div class="lt-head clean"><div class="lt-logo cl">${uLogo()}</div><div class="lt-contact cl">${[s.address, [s.phone, s.email].filter(Boolean).join("  ·  "), s.website].filter(Boolean).map((t) => `<div>${h(t)}</div>`).join("")}</div></div><div class="lt-crule"><i></i></div>`;
     if (d.head === "centre") return `<div class="lt-head centre"><div class="lt-logo">${uLogo()}</div><div class="lt-contact">${oneLine}</div></div><div class="lt-rule" style="background:var(--acc,#FFC000)"></div>`;
     if (d.head === "band") return `<div class="lt-head band"><div class="lt-logo sm">${d.ink === "bw" ? uLogo() : uLogoOnDark()}</div>${contact}</div><div class="lt-bandstrip"></div>`;
     if (d.head === "yellow") return `<div class="lt-head yband"><div class="lt-logo sm">${uLogo()}</div>${contact}</div><div class="lt-gap"></div>`;
@@ -218,6 +219,7 @@
       return `<div class="lt-efoot"><b>${h(s.business)}</b><br>${h(s.address)} · ${h(s.phone)}<br><a>${h(s.website)}</a><br><span class="lt-unsub">You're getting this email because you signed up at ${h(s.website)}. <u>Unsubscribe</u></span></div>`;
     }
     if (d.head === "none") return "";
+    if (d.head === "clean") return `<div class="lt-foot3"><b>We bring the mixer. You build the dream.</b><span>${[s.business, s.phone, s.website, s.tin ? "TIN " + s.tin : ""].filter(Boolean).map(h).join("  ·  ")}</span></div>`;
     if (["centre", "side", "minimal"].includes(d.head)) return `<div class="lt-foot2"><b>${h(s.business)}</b><span class="lt-cr">${cic("phone", "w")}<span>${h(s.phone)}</span></span><span class="lt-cr">${cic("email", "w")}<span>${h(s.email)}</span></span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
     const fv = d.ink === "bw" ? "w" : "b";
     return `<div class="lt-foot"><span class="sl">We bring the mixer. You build the dream.</span><span class="lt-cr">${cic("phone", fv)}<span>${h(s.phone)}</span></span><span class="lt-cr">${cic("globe", fv)}<span>${h(s.website || "")}</span></span>${s.tin ? `<span>TIN ${h(s.tin)}</span>` : ""}</div>`;
@@ -255,7 +257,7 @@
   }
   /* logo for dark email header */
   function uLogoOnDark() { return uLogo().replace(/#151515/gi, "#ffffff").replace(/#000000/gi, "#ffffff"); }
-  const LHEADS = [["bar", "Classic"], ["line", "Simple"], ["centre", "Centred"], ["band", "Black band"], ["yellow", "Yellow band"], ["side", "Side stripe"], ["minimal", "Minimal"], ["none", "No letterhead"]];
+  const LHEADS = [["clean", "Clean"], ["bar", "Classic"], ["line", "Simple"], ["centre", "Centred"], ["band", "Black band"], ["yellow", "Yellow band"], ["side", "Side stripe"], ["minimal", "Minimal"], ["none", "No letterhead"]];
   function paperHTML(doc, mode, opts = {}) {
     const X = ctxOf(doc), d = doc.design || {};
     const blocks = doc.blocks.map((b) => mode === "edit"

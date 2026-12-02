@@ -114,18 +114,20 @@
       P("Kind regards,"), SIG()
     ]),
     /* ---------------- damage & safety ---------------- */
-    L("damage", "Damage & safety", "Damage report and repair charge", "Sets out damage found on return, with a photo and the cost.", [
-      TO(), RE("Damage to rental equipment: {{Mixer}}"),
+    L("damage", "Damage & safety", "Damage report and repair charge", "Sets out damage found when a mixer comes back, with a photo, the cost and how to pay.", [
+      TO(),
+      H("Charge for damage to rented equipment", "m"),
       P("Dear {{Customer name}},"),
-      P("When {{Mixer}} was returned on {{Rental end}}, we found the following damage, which was not there when it was delivered to you:"),
+      P("Thank you for renting from {{Business name}}. When {{Mixer}} came back to us on {{Rental end}}, we found damage that was not there when it was delivered to you. This letter sets out what we found and the cost of putting it right."),
+      H("What we found", "s"),
       P("{{Damage details}}"),
-      IMG("Photo of the damage", 240),
-      FACTS([["Repair or replacement cost", "{{Repair cost}}"], ["Please pay by", "{{Pay by date}}"]]),
-      P("Under your rental agreement, the renter is responsible for loss of or damage to the equipment during the rental, apart from normal wear and tear. The repair invoice is available if you would like to see it."),
-      P("If you would like to discuss this charge, please contact us within seven days on {{Business phone}}."),
+      IMG("Photo of the damage", 200),
+      FACTS([["Equipment", "{{Mixer}}"], ["Rental", "{{Rental start}} to {{Rental end}}"], ["Repair or replacement cost", "{{Repair cost}}"], ["Please pay by", "{{Pay by date}}"]]),
+      P("Under your rental agreement, the renter is responsible for loss of or damage to the equipment during the rental, apart from normal wear and tear. We can show you the repair invoice and more photos if you would like to see them."),
+      P("If you would like to talk about this charge, please call or WhatsApp us on {{Business phone}} within seven days of the date of this letter."),
       PAYHOW(),
       P("Yours sincerely,"), SIG()
-    ]),
+    ], { design: { head: "clean", accent: "#FFC000", font: "Poppins" } }),
     L("breach-warning", "Damage & safety", "Warning letter: breach of rental agreement", "For moving, lending or misusing a mixer against the agreement.", [
       TO(), RE("Formal warning: breach of rental agreement"),
       P("Dear {{Customer name}},"),
