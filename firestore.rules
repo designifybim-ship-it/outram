@@ -1,0 +1,78 @@
+rules_version = '2';
+// Outram security rules. Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Replace the UIDs with the User UID of each owner account (Firebase console > Authentication > Users).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid in ['XLuFKaWFqnhHuxRJziqsnk1EsYi2', 'J5L5kv6oAQhHDMXp3lV7raQn1Ph1'];
+    }
+
+    // Private business data: customers, bookings, invoices, payments, expenses, settings.
+    match /admin/{document=**} {
+      allow read, write: if isOwner();
+    }
+
+    // Public summary the website reads: fully booked dates and each rental mixer's booked days.
+    match /public/site {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Rental mixers (photo, price, description) shown on the Rent and Book online pages.
+    match /public/site/rentals/{mixerId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Mixers for sale shown on the Buy page.
+    match /public/site/listings/{listingId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Mailing list sign-ups from the website footer. Anyone can add an email; only owners can read or remove them.
+    match /subscribers/{subId} {
+      allow create: if true
+        && request.resource.data.keys().hasOnly(['email', 'source', 'created'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.source is string && request.resource.data.source.size() <= 80
+        && request.resource.data.created is string && request.resource.data.created.size() <= 40;
+      allow read, delete: if isOwner();
+    }
+
+    // Online booking submissions from the website form. Anyone can submit a booking;
+    // only owners can read, update (accept/dismiss) or delete them.
+    match /submissions/{subId} {
+      allow create: if true
+        && request.resource.data.keys().hasOnly(['ref', 'svc', 'count', 'mixer', 'dur', 'build', 'whose', 'issue', 'asph', 'notes', 'date', 'win', 'parish', 'addr', 'access', 'clear', 'name', 'phone', 'email', 'pref', 'created', 'status'])
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 20
+        && request.resource.data.svc is string && request.resource.data.svc.size() <= 30
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.status is string && request.resource.data.status == 'pending'
+        && request.resource.data.created is string && request.resource.data.created.size() <= 40;
+      allow read, update, delete: if isOwner();
+    }
+
+    // Daily visit counts from the website (no personal data). Visitors can only add to today's
+    // counters, a couple of fields at a time; only owners can read them in the dashboard.
+    match /stats/{day} {
+      allow read: if isOwner();
+      allow create: if day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().size() <= 2;
+      allow update: if day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().size() <= 120
+        && request.resource.data.diff(resource.data).affectedKeys().size() <= 2;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
