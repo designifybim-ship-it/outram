@@ -8,21 +8,28 @@ permissions:
 jobs:
   sim:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Serve the dashboard in preview mode
         run: |
           sed -i.bak 's/apiKey: "[^"]*"/apiKey: "PASTE"/' firebase-config.js
-          cp .ci/wk-test.html manage-knpmu9fi/wk-test.html
+          cp .ci/wk-test.html .ci/diag-page.js manage-knpmu9fi/
           (OUT=$GITHUB_WORKSPACE/sim-out python3 .ci/server.py 8080 >/dev/null 2>&1 &)
           sleep 2; curl -s -o /dev/null -w "server %{http_code}\n" http://localhost:8080/manage-knpmu9fi/wk-test.html
       - name: Run in the iPhone and iPad simulators (real mobile Safari)
         continue-on-error: true
         run: |
           xcrun simctl list runtimes
-          for KIND in iPhone iPad; do
-            UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('$KIND')];c.sort(key=lambda x:x['name']);print(c[-1]['udid'] if c else '')")
+          for KIND in iPhone iPadA16 iPadMini; do
+            UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices'];k='$KIND'
+          c=[x for r,l in d.items() if 'iOS' in r for x in l]
+          if k=='iPhone': c=[x for x in c if x['name'].startswith('iPhone')]
+          elif k=='iPadA16': c=[x for x in c if x['name'].startswith('iPad') and 'A16' in x['name']] or [x for x in c if x['name'].startswith('iPad') and 'mini' not in x['name']]
+          else: c=[x for x in c if x['name'].startswith('iPad mini')]
+          c.sort(key=lambda x:x['name']);print(c[-1]['udid'] if c else '')")
             NAME=$(xcrun simctl list devices available | grep "$UDID" | head -1)
             echo "== $KIND $UDID $NAME"
             [ -z "$UDID" ] && continue

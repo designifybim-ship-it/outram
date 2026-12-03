@@ -11,7 +11,7 @@
     if (/(^|\/)theme\.css/.test(n.getAttribute('href') || '')) continue;
     css += (await (await fetch(n.href)).text()) + '\n';
   }
-  css += 'body{margin:0!important;height:auto!important;background:#fff!important}#print{display:block!important;width:794px}';
+  css += 'body{margin:0!important;height:auto!important;background:#fff!important}#print{display:block!important;width:794px}' + (window.__diagExtraCss || '');
   const frame = (html) => new Promise((res) => {
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0';
@@ -42,6 +42,30 @@
   f = await frame(caught.html);
   const docs = f.contentDocument.querySelectorAll('#print .doc');
   out.agreementPages = [...docs].map(e => Math.round(e.getBoundingClientRect().height * 10) / 10);
+  out.tsa = f.contentWindow.getComputedStyle(f.contentDocument.documentElement).webkitTextSizeAdjust;
   out.agreement1 = dump(f, '#print .doc'); f.remove();
+  // how big the same line of text draws inside an SVG picture vs in the frame
+  const probe = '<div id="pp" style="font:13.4px/19px Poppins;width:700px;white-space:nowrap">Our records show that invoice INV-0001 is now overdue. We contacted</div>' +
+    '<div style="font:13.4px/19px Poppins;width:300px">one two three four five six seven eight nine ten eleven twelve thirteen fourteen</div>';
+  f = await frame(probe);
+  const pd = f.contentDocument;
+  const rr = pd.createRange(); rr.selectNodeContents(pd.getElementById('pp'));
+  out.probeFrame = { textW: Math.round(rr.getBoundingClientRect().width * 10) / 10, fs: f.contentWindow.getComputedStyle(pd.getElementById('pp')).fontSize, h2: Math.round(pd.getElementById('pp').nextSibling.getBoundingClientRect().height * 10) / 10 };
+  const W = 794, H = 200;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + W + 'px"><style><![CDATA[' + css.split(']]>').join(']] >') + ']]></style><div id="print">' + probe + '</div></body></foreignObject></svg>';
+  const img = new Image();
+  await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  document.body.appendChild(img); img.style.cssText = 'position:fixed;left:0;top:0;opacity:.01';
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  let ext = null;
+  for (const ms of [0, 200, 500, 1000]) {
+    await new Promise(r => setTimeout(r, ms));
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    const px = x.getImageData(0, 0, W, H).data; let minX = W, maxX = -1, maxY1 = -1, maxY = -1;
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = (y * W + xx) * 4; if (px[i] + px[i + 1] + px[i + 2] < 600) { if (y < 22) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; } if (y > maxY) maxY = y; } }
+    ext = { firstLineInkW: maxX - minX, lastInkY: maxY, ms };
+  }
+  img.remove(); f.remove();
+  out.probeSvg = ext;
   return out;
 })()
