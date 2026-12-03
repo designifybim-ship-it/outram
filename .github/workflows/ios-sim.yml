@@ -2,6 +2,7 @@ name: ios-sim-check
 on:
   push:
     branches: [webkit-check]
+    paths: ['manage-knpmu9fi/**', '.ci/wk-test.html', '.ci/server.py', '.github/workflows/ios-sim.yml']
 permissions:
   contents: write
 jobs:
