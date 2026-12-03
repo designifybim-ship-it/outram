@@ -192,6 +192,13 @@
       while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a);
       a.parentNode.removeChild(a);
     });
+    /* a letter always fits one A4 page: if it runs over here, use the next tighter size, as the editor does */
+    Array.prototype.slice.call(d.querySelectorAll("#print .lt-print .lt-page")).forEach(function (p) {
+      var lv = p.classList.contains("fit2") ? 2 : p.classList.contains("fit1") ? 1 : 0;
+      while (lv < 2 && p.getBoundingClientRect().height > 1123.5) {
+        lv++; p.classList.remove("fit1", "fit2"); p.classList.add("fit" + lv); diag.push("fit" + lv);
+      }
+    });
     var base = pr.getBoundingClientRect().top;
     var firstTop = pages[0] === pr ? 0 : pages[0].getBoundingClientRect().top - base;
     var out = [];
