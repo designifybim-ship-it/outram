@@ -7,24 +7,25 @@ const out = document.getElementById('out'), f = document.getElementById('f');
 const R = { ua: navigator.userAgent, started: new Date().toISOString(), jobs: [] };
 const log = (s) => { out.textContent += s + '\n'; };
 const send = (k) => fetch('/' + k, { method: 'POST', body: JSON.stringify(R) }).catch(() => {});
+const KIND = (new URLSearchParams(location.search).get('k') || 'dev').replace(/[^A-Za-z]/g, '');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 async function waitFor(fn, ms) { const t = Date.now(); while (Date.now() - t < ms) { try { const v = fn(); if (v) return v; } catch (e) {} await sleep(250); } return null; }
 window.onerror = (m) => { R.pageError = String(m); send('report'); };
 f.onload = async () => {
   try {
-    const w = f.contentWindow, d = f.contentDocument;
+    const w = f.contentWindow, d = f.contentDocument; const DB = () => w.eval('DB');
     w.onerror = (m) => { (R.frameErrors = R.frameErrors || []).push(String(m)); };
     await waitFor(() => d.getElementById('lg-preview'), 20000);
     d.getElementById('lg-preview').click();
-    await waitFor(() => w.DB && w.DB.docs && w.DB.docs.length, 20000);
+    const ok = await waitFor(() => DB() && DB().docs && DB().docs.length, 30000); R.dataLoaded = !!ok;
     w.OUTRAM_PDF = true;
     R.sfp = d.documentElement.classList.contains('sfp');
     log('UA ' + R.ua); log('Apple device detected: ' + R.sfp);
     const jobs = [
-      ['invoice', () => w.printDoc(w.DB.docs.find(x => x.type === 'invoice').id)],
-      ['receipt', () => w.printReceipt(w.DB.payments[0].id)],
-      ['agreement', () => w.printAgreement(w.DB.bookings[0].id, false)],
-      ['letter', () => { const l = w.DB.letters.find(x => x.kind !== 'email') || w.DB.letters[0]; l.design = Object.assign({}, l.design, { head: 'bar', ink: 'color' }); w.LT.printSaved(l.id); }],
+      ['invoice', () => w.printDoc(DB().docs.find(x => x.type === 'invoice').id)],
+      ['receipt', () => w.printReceipt(DB().payments[0].id)],
+      ['agreement', () => w.printAgreement(DB().bookings[0].id, false)],
+      ['letter', () => { const l = DB().letters.find(x => x.kind !== 'email') || DB().letters[0]; l.design = Object.assign({}, l.design, { head: 'bar', ink: 'color' }); w.LT.printSaved(l.id); }],
     ];
     for (const [name, run] of jobs) {
       const t0 = Date.now();
@@ -32,7 +33,7 @@ f.onload = async () => {
       const title = await waitFor(() => { const h = d.querySelector('#modal h3'); return h && /ready|Couldn/.test(h.textContent) && h.textContent; }, 120000);
       const j = { name, title, secs: (Date.now() - t0) / 1000, msg: (d.querySelector('#modal .mb') || {}).textContent, diag: w.OutramPDF && w.OutramPDF.diag };
       const L = w.OutramPDF && w.OutramPDF.last;
-      if (L && /ready/.test(title || '')) { j.pages = L.pages; j.kb = Math.round(L.blob.size / 1024); j.thumb = L.thumb; }
+      if (L && /ready/.test(title || '')) { j.pages = L.pages; j.kb = Math.round(L.blob.size / 1024); try { await fetch('/' + KIND + '-' + name + '.pdf', { method: 'POST', body: L.blob }); j.saved = true; } catch (e) { j.saved = 'no: ' + e.message; } }
       R.jobs.push(j); log(name + ': ' + title + ' in ' + j.secs + 's pages=' + (j.pages || '-') + ' ' + (j.diag || []).join(' '));
       try { w.closeM(); } catch (e) {}
       await sleep(800);
