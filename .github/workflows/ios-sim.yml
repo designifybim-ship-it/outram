@@ -1,0 +1,49 @@
+name: ios-sim-check
+on:
+  push:
+    branches: [webkit-check]
+permissions:
+  contents: write
+jobs:
+  sim:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve the dashboard in preview mode
+        run: |
+          sed -i.bak 's/apiKey: "[^"]*"/apiKey: "PASTE"/' firebase-config.js
+          cp .ci/wk-test.html manage-knpmu9fi/wk-test.html
+          (OUT=$GITHUB_WORKSPACE/sim-out python3 .ci/server.py 8080 >/dev/null 2>&1 &)
+          sleep 2; curl -s -o /dev/null -w "server %{http_code}\n" http://localhost:8080/manage-knpmu9fi/wk-test.html
+      - name: Run in the iPhone and iPad simulators (real mobile Safari)
+        run: |
+          xcrun simctl list runtimes
+          for KIND in iPhone iPad; do
+            UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('$KIND')];c.sort(key=lambda x:x['name']);print(c[-1]['udid'] if c else '')")
+            NAME=$(xcrun simctl list devices available | grep "$UDID" | head -1)
+            echo "== $KIND $UDID $NAME"
+            [ -z "$UDID" ] && continue
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            rm -f sim-out/report.json
+            xcrun simctl openurl "$UDID" "http://localhost:8080/manage-knpmu9fi/wk-test.html?k=$KIND"
+            for i in $(seq 1 90); do
+              sleep 4
+              if [ -f sim-out/report.json ] && python3 -c "import json;import sys;sys.exit(0 if json.load(open('sim-out/report.json')).get('done') else 1)" 2>/dev/null; then echo "done after $((i*4))s"; break; fi
+            done
+            xcrun simctl io "$UDID" screenshot "sim-out/$KIND-screen.png" || true
+            [ -f sim-out/report.json ] && mv sim-out/report.json "sim-out/$KIND-report.json"
+            echo "$NAME" > "sim-out/$KIND-device.txt"
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls -la sim-out
+      - name: Save results to the webkit-results branch
+        if: always()
+        run: |
+          git config user.name "ios-sim-check"; git config user.email "ios-sim-check@users.noreply.github.com"
+          cp -r sim-out /tmp/sim-out
+          git fetch origin webkit-results 2>/dev/null && git checkout -B webkit-results origin/webkit-results 2>/dev/null || git checkout --orphan webkit-results
+          git rm -rq --cached . 2>/dev/null || true
+          rm -rf r/ios-sim && mkdir -p r/ios-sim && cp -r /tmp/sim-out/. r/ios-sim/
+          git add r/ios-sim && git commit -qm "ios-sim results $GITHUB_SHA" && git push -q origin HEAD:webkit-results

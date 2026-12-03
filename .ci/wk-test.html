@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF test</title></head><body style="margin:0;font:13px -apple-system,sans-serif">
+<pre id="out" style="margin:0;padding:8px;white-space:pre-wrap;font-size:12px;line-height:1.3;max-height:45vh;overflow:auto;background:#ffe"></pre>
+<iframe id="f" style="width:100%;height:55vh;border:0"></iframe>
+<script>
+const out = document.getElementById('out'), f = document.getElementById('f');
+const R = { ua: navigator.userAgent, started: new Date().toISOString(), jobs: [] };
+const log = (s) => { out.textContent += s + '\n'; };
+const send = (k) => fetch('/' + k, { method: 'POST', body: JSON.stringify(R) }).catch(() => {});
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms) { const t = Date.now(); while (Date.now() - t < ms) { try { const v = fn(); if (v) return v; } catch (e) {} await sleep(250); } return null; }
+window.onerror = (m) => { R.pageError = String(m); send('report'); };
+f.onload = async () => {
+  try {
+    const w = f.contentWindow, d = f.contentDocument;
+    w.onerror = (m) => { (R.frameErrors = R.frameErrors || []).push(String(m)); };
+    await waitFor(() => d.getElementById('lg-preview'), 20000);
+    d.getElementById('lg-preview').click();
+    await waitFor(() => w.DB && w.DB.docs && w.DB.docs.length, 20000);
+    w.OUTRAM_PDF = true;
+    R.sfp = d.documentElement.classList.contains('sfp');
+    log('UA ' + R.ua); log('Apple device detected: ' + R.sfp);
+    const jobs = [
+      ['invoice', () => w.printDoc(w.DB.docs.find(x => x.type === 'invoice').id)],
+      ['receipt', () => w.printReceipt(w.DB.payments[0].id)],
+      ['agreement', () => w.printAgreement(w.DB.bookings[0].id, false)],
+      ['letter', () => { const l = w.DB.letters.find(x => x.kind !== 'email') || w.DB.letters[0]; l.design = Object.assign({}, l.design, { head: 'bar', ink: 'color' }); w.LT.printSaved(l.id); }],
+    ];
+    for (const [name, run] of jobs) {
+      const t0 = Date.now();
+      try { run(); } catch (e) { R.jobs.push({ name, err: 'start: ' + e.message }); continue; }
+      const title = await waitFor(() => { const h = d.querySelector('#modal h3'); return h && /ready|Couldn/.test(h.textContent) && h.textContent; }, 120000);
+      const j = { name, title, secs: (Date.now() - t0) / 1000, msg: (d.querySelector('#modal .mb') || {}).textContent, diag: w.OutramPDF && w.OutramPDF.diag };
+      const L = w.OutramPDF && w.OutramPDF.last;
+      if (L && /ready/.test(title || '')) { j.pages = L.pages; j.kb = Math.round(L.blob.size / 1024); j.thumb = L.thumb; }
+      R.jobs.push(j); log(name + ': ' + title + ' in ' + j.secs + 's pages=' + (j.pages || '-') + ' ' + (j.diag || []).join(' '));
+      try { w.closeM(); } catch (e) {}
+      await sleep(800);
+      send('report');
+    }
+    R.done = true; log('DONE'); await send('report');
+  } catch (e) { R.err = String(e && e.stack || e); log('ERROR ' + R.err); send('report'); }
+};
+f.src = './?v=simtest';
+</script></body></html>
