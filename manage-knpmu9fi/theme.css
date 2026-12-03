@@ -200,6 +200,24 @@ label.fl{color:var(--ink2);font-weight:600;font-size:13px}
   .main .card{min-width:0}
   .main .card .btn{max-width:100%;white-space:normal;text-align:center}  /* long button labels wrap instead of poking out */
   .main .card:has(> table){overflow-x:auto}  /* a wide table scrolls inside its card */
+  /* card buttons: two to a row, an odd last one fills the row (hidden buttons don't leave gaps) */
+  .main .card .act,.main .card .acts{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  .main .card .act>.btn,.main .card .acts>.btn{flex:1 1 calc(50% - 4px)!important;width:auto!important;min-width:0!important;justify-content:center}
+  .main .card .act>:not(.btn){flex:0 0 100%}
+  .main .tw td:has(> .acts),.main .tw td:has(> .act){grid-column:1 / -1}
+  /* Coming up / list rows with a date: name gets the full width, status and button go underneath */
+  .list .row:has(> .date-badge){display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;row-gap:8px;align-items:center}
+  .list .row:has(> .date-badge)>.date-badge{grid-row:span 2;align-self:start}
+  .list .row:has(> .date-badge)>.m{grid-column:2 / 4;min-width:0}
+  .list .row:has(> .date-badge)>.pill{grid-column:2;justify-self:start}
+  .list .row:has(> .date-badge)>.btn{grid-column:3}
+  /* content calendar: list instead of the 7-day grid */
+  .main .cc-grid{display:none}
+  .main .tools.cc-nav{display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px!important}
+  .main .tools.cc-nav>b{text-align:center}
+  .main .tools.cc-nav>.btn{width:48px!important;min-width:48px;padding:0;justify-content:center}
+  .main .tools.cc-nav>.tabs{grid-column:1 / -1;margin-left:0!important;flex-wrap:wrap}
+  .main .cc-agenda{display:block}
   .top h1{font-size:21px}
   .kpi .v{font-size:21px}
   .card{padding:16px}
@@ -357,6 +375,19 @@ button,.btn,input[type=submit],input[type=button]{-webkit-appearance:none;appear
 }
 @media (pointer:coarse){.xp-cats button,.xf-seg button{min-height:44px}.xb-r{min-height:48px}}
 
+
+/* ===== Content calendar on phones: agenda list ===== */
+.cc-agenda{display:none;padding:6px 0}
+.cc-day{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line2)}
+.cc-day:first-child{border-top:0}
+.cc-day.today .date-badge{outline:2px solid var(--y);outline-offset:1px}
+.cc-items{display:grid;gap:6px;min-width:0}
+.cc-it{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.cc-dot{width:10px;height:10px;border-radius:3px;margin-top:5px}
+.cc-t{display:flex;flex-direction:column;min-width:0}
+.cc-t b{font-size:14.5px;font-weight:600;line-height:1.3}
+.cc-t small{font-size:12.5px;color:var(--mut)}
+.cc-add{justify-self:start;min-height:44px;padding:6px 2px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#8a6a00;cursor:pointer}
 }
 
 /* Printing: nothing from the dashboard screen goes on the paper. */
