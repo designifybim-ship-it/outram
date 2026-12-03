@@ -43,7 +43,8 @@
       css += (await r.text()) + "\n";
     }
     var patDoc = await asDataUrl(PAT_DOC), patLetter = await asDataUrl(PAT_LETTER);
-    css += "body{margin:0!important;height:auto!important;background:#fff!important}" +
+    css += "html,body,#print{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}" +
+      "body{margin:0!important;height:auto!important;background:#fff!important}" +
       "#print{display:block!important;width:" + PAGE_W + "px}" +
       /* the faded corner patterns as exact pictures of themselves: every device draws these the same */
       ".doc .pat{background:url(" + patDoc + ") 0 0/100% 100% no-repeat!important;-webkit-mask:none!important;mask:none!important;opacity:1!important}" +
@@ -70,7 +71,9 @@
           if (done) return; done = true; clearTimeout(t); resolve(f);
         });
       };
-      f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + "</style></head><body>" +
+      /* format-detection: iPhone would otherwise turn phone and account numbers into underlined links */
+      f.srcdoc = '<!DOCTYPE html><html style="-webkit-text-size-adjust:100%;text-size-adjust:100%"><head><meta charset="utf-8">' +
+        '<meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><style>' + css + "</style></head><body>" +
         '<div id="print">' + printHtml + "</div></body></html>";
       document.body.appendChild(f);
     });
@@ -90,7 +93,7 @@
   async function drawOne(css, printX, top, w, h, page) {
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '">' +
       '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' +
-      '<body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + w + 'px"><style><![CDATA[' + css + "]]></style>" +
+      '<body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + w + 'px;-webkit-text-size-adjust:100%;text-size-adjust:100%"><style><![CDATA[' + css + "]]></style>" +
       '<div style="transform:translateY(' + (-top) + 'px)">' + printX + "</div></body></foreignObject></svg>";
     var img = await loadSvg(svg);
     /* keep the picture attached to the page while drawing: iPhone Safari can skip laying out a detached one */
@@ -102,17 +105,32 @@
     c.width = Math.round(w * PR); c.height = Math.round(h * PR);
     var x = c.getContext("2d");
     if (!x) { img.remove(); throw new Error("This device ran out of memory for the PDF."); }
-    /* Safari can leave out fonts and pictures the first time it draws a picture like this: draw again with growing pauses until the page shows */
-    var waits = [0, 150, 400, 800, 1500, 2500], ok = false;
+    /* Safari can leave out fonts and pictures (like the faded corner pattern) the first times it draws a picture
+       like this. Draw again with growing pauses until the page shows and two draws in a row come out the same. */
+    var waits = [0, 120, 250, 500, 900, 1500, 2500], prev = -1, ok = false, best = -1;
     for (var i = 0; i < waits.length; i++) {
       if (waits[i]) await wait(waits[i]);
       x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
       x.drawImage(img, 0, 0, c.width, c.height);
-      if (!looksBlank(c)) { ok = true; diag.push("p" + page + ":ok@" + i); break; }
+      var sc = ink(c);
+      if (sc > best) best = sc;
+      if (sc > 0 && prev > 0 && Math.abs(sc - prev) <= prev * 0.0005 && i >= 2) { ok = true; break; }
+      prev = sc;
     }
-    if (!ok) diag.push("p" + page + ":blank x" + waits.length);
+    if (!ok && best > 0 && !looksBlank(c)) ok = true;   /* drawn, just still settling: keep the last draw */
+    diag.push("p" + page + (ok ? ":ok@" + i : ":blank x" + waits.length));
     img.remove();
     return c;
+  }
+  /* how much is drawn on the page: grows as fonts and pictures arrive */
+  function ink(c) {
+    var s = document.createElement("canvas"); s.width = 200; s.height = Math.round(200 * c.height / c.width);
+    var x = s.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, s.width, s.height);
+    x.drawImage(c, 0, 0, s.width, s.height);
+    var px = x.getImageData(0, 0, s.width, s.height).data, t = 0;
+    for (var i = 0; i < px.length; i += 4) t += 765 - px[i] - px[i + 1] - px[i + 2];
+    s.width = 0;
+    return t;
   }
 
   function looksBlank(c) {
@@ -169,14 +187,27 @@
     await embedPictures(d);
     var pages = Array.prototype.slice.call(d.querySelectorAll("#print .doc, #print .lt-print .lt-page"));
     if (!pages.length) pages = [pr];
+    /* links iPhone may have added around phone or account numbers */
+    Array.prototype.slice.call(d.querySelectorAll("#print a[x-apple-data-detectors]")).forEach(function (a) {
+      while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a);
+      a.parentNode.removeChild(a);
+    });
     var base = pr.getBoundingClientRect().top;
-    var printX = new XMLSerializer().serializeToString(pr);
+    var firstTop = pages[0] === pr ? 0 : pages[0].getBoundingClientRect().top - base;
     var out = [];
     for (var i = 0; i < pages.length; i++) {
       var r = pages[i].getBoundingClientRect();
-      var top = r.top - base, w = PAGE_W, h = Math.max(1, Math.ceil(r.height));
+      var w = PAGE_W, h = Math.max(1, Math.ceil(r.height)), printX, top;
+      if (pages[i] === pr) { printX = new XMLSerializer().serializeToString(pr); top = 0; }
+      else {
+        /* only this page goes into the drawing: a fifth of the work for a 5-page agreement, so the iPhone doesn't run short */
+        var idx = i, clone = pr.cloneNode(true);
+        Array.prototype.slice.call(clone.querySelectorAll(".doc, .lt-print .lt-page")).forEach(function (p, k) { if (k !== idx) p.parentNode.removeChild(p); });
+        printX = new XMLSerializer().serializeToString(clone);
+        top = firstTop;
+      }
       var c = await drawOne(css, printX, top, w, h, i + 1);
-      if (looksBlank(c)) { c.width = 0; await wait(500); c = await drawOne(css, printX, top, w, h, i + 1); }
+      if (looksBlank(c)) { c.width = 0; await wait(800); c = await drawOne(css, printX, top, w, h, i + 1); }
       if (looksBlank(c)) { c.width = 0; throw new Error("A page came out blank."); }
       if (i === 0) { var tb = document.createElement("canvas"); tb.width = 150; tb.height = Math.round(150 * c.height / c.width); tb.getContext("2d").drawImage(c, 0, 0, tb.width, tb.height); thumb = tb.toDataURL("image/jpeg", 0.8); tb.width = 0; }
       var parts = split(c);
