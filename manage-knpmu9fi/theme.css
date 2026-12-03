@@ -259,6 +259,10 @@ button,.btn,input[type=submit],input[type=button]{-webkit-appearance:none;appear
   .nav-tog{width:44px;height:44px;flex-basis:44px}
 }
 
+
+/* mixer cards: long labels (Mark in repair, Back in service) wrap inside the button instead of spilling out */
+.mx-acts .btn{white-space:normal;line-height:1.2;text-align:center;padding-left:8px;padding-right:8px}
+.mx-acts .btn svg{flex:none}
 }
 
 /* Printing: nothing from the dashboard screen goes on the paper. */
