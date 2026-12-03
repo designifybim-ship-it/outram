@@ -437,13 +437,19 @@ ${c.tag ? `<tr><td style="padding:6px 0 0;font-size:11.5px;color:#8a8a8a">${h(c.
     const m = ev.target.closest("mark.em-fill"); if (!m) return;
     const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   };
+  /* phone (one column): the email opens on its own screen, so start at its top, and Back returns to the same spot in the list.
+     Wider screens: the list stays exactly where it was and the email shows beside it (pinned in view). */
+  const oneColumn = () => window.matchMedia("(max-width:900px)").matches;
   LT.emOpen = (k) => {
     if (es.dirty && k !== es.key && !confirm("Leave this email? Your changes to it will be lost.")) return;
-    load(k); es.phone = true; emailsView(); window.scrollTo(0, 0);
+    const y = window.scrollY;
+    load(k); es.phone = true; emailsView();
+    if (oneColumn()) { es.listY = y; window.scrollTo(0, 0); } else window.scrollTo(0, y);
   };
-  LT.emBack = () => { es.phone = false; emailsView(); };
+  LT.emBack = () => { es.phone = false; emailsView(); window.scrollTo(0, es.listY || 0); };
   LT.emWho = (id) => {
-    readEditor(); swapCustomer(id); es.q = ""; es.open = false; emailsView();
+    const y = window.scrollY;
+    readEditor(); swapCustomer(id); es.q = ""; es.open = false; emailsView(); window.scrollTo(0, y);
     if (!id) { const i = document.getElementById("emQ"); if (i) i.focus(); }
   };
   LT.emList = (o) => { es.open = o; const d = document.getElementById("emDrop"); if (d) d.hidden = !o; };

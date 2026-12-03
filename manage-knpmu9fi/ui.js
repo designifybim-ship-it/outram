@@ -138,7 +138,7 @@
   window.nav = newNav;
 
   /* ---------- phone / iPad portrait tab bar ---------- */
-  var TABS = [["home", "Home", "home"], ["bookings", "Bookings", "calendar"], ["docs", "Invoices", "invoice"], ["payments", "Payments", "cash"]];
+  var TABS = [["home", "Home", "home"], ["bookings", "Bookings", "truck"], ["docs", "Invoices", "invoice"], ["payments", "Payments", "cash"]];
   function tabbar() {
     if (document.getElementById("tabbar")) return;
     var d = document.createElement("nav");

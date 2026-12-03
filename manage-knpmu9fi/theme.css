@@ -195,6 +195,11 @@ label.fl{color:var(--ink2);font-weight:600;font-size:13px}
 }
 @media (max-width:599px){
   .main{padding-left:14px;padding-right:14px}
+  .top{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}  /* header edge-to-edge exactly, no 2px sideways scroll */
+  .home-main,.home-side,.main .grid.g2,.main .grid.g3{grid-template-columns:minmax(0,1fr)}  /* columns fit the phone, not their widest line */
+  .main .card{min-width:0}
+  .main .card .btn{max-width:100%;white-space:normal;text-align:center}  /* long button labels wrap instead of poking out */
+  .main .card:has(> table){overflow-x:auto}  /* a wide table scrolls inside its card */
   .top h1{font-size:21px}
   .kpi .v{font-size:21px}
   .card{padding:16px}
