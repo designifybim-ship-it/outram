@@ -37,7 +37,42 @@
   l.design = Object.assign({}, l.design, { head: 'bar', ink: 'color' });
   LT.printSaved(l.id);
   let f = await frame(caught.html);
-  out.letter = dump(f, '.lt-page'); f.remove();
+  out.letter = dump(f, '.lt-page');
+  // draw the letter page as a picture in several ways and see where its footer lands (laptop: 1048px)
+  if (window.__diagVariants) {
+    const d = f.contentDocument, pr = d.getElementById('print'), page = d.querySelector('.lt-page');
+    const W = 794, H = Math.ceil(page.getBoundingClientRect().height) + 200;
+    const inlineCs = (props) => { const cl = pr.cloneNode(true); const src = [pr, ...pr.querySelectorAll('*')], dst = [cl, ...cl.querySelectorAll('*')];
+      src.forEach((el, i) => { const cs = f.contentWindow.getComputedStyle(el); props.forEach(pp => dst[i].style.setProperty(pp, cs.getPropertyValue(pp), 'important')); }); return new XMLSerializer().serializeToString(cl); };
+    const plain = new XMLSerializer().serializeToString(pr);
+    const V = {
+      A_current: [css + 'html,body,#print{-webkit-text-size-adjust:100%!important}', plain],
+      B_all_none: [css + '*{-webkit-text-size-adjust:none!important;text-size-adjust:none!important}', plain],
+      C_inline_lh: [css + 'html,body,#print{-webkit-text-size-adjust:100%!important}', inlineCs(['line-height'])],
+      D_inline_fs_lh: [css + '*{-webkit-text-size-adjust:none!important}', inlineCs(['font-size', 'line-height'])],
+      F_maxheight: [css + '*{max-height:999999px}', plain],
+    };
+    out.variants = {};
+    for (const [k, [cc, body]] of Object.entries(V)) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + W + 'px;-webkit-text-size-adjust:100%"><style><![CDATA[' + cc.split(']]>').join(']] >') + ']]></style>' + body + '</body></foreignObject></svg>';
+      const img = new Image();
+      try { await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('load')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
+      catch (e) { out.variants[k] = { err: e.message }; continue; }
+      document.body.appendChild(img); img.style.cssText = 'position:fixed;left:0;top:0;opacity:.01;width:' + W + 'px;height:' + H + 'px';
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      let r = null;
+      for (const ms of [0, 250, 600]) {
+        await new Promise(z => setTimeout(z, ms));
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+        const px = x.getImageData(0, 0, W, H).data; let footTop = -1, lastText = -1, sig = -1;
+        for (let y = 0; y < H; y++) { let dark = 0; for (let xx = 0; xx < W; xx += 2) { const i = (y * W + xx) * 4; if (px[i] + px[i + 1] + px[i + 2] < 150) dark++; }
+          if (dark > W * 0.35 && footTop < 0) { footTop = y; break; } if (dark > 0) lastText = y; }
+        r = { footTop, lastText };
+      }
+      img.remove(); out.variants[k] = r;
+    }
+  }
+  f.remove();
   printAgreement(DBx.bookings[0].id, false);
   f = await frame(caught.html);
   const docs = f.contentDocument.querySelectorAll('#print .doc');

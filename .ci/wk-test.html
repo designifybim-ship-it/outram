@@ -43,6 +43,7 @@ f.onload = async () => {
       const src = await (await fetch('diag-page.js')).text();
       R.diag = await w.eval(src);
       w.__diagExtraCss = 'html,body,#print{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}';
+      w.__diagVariants = true;
       R.diagTsa = await w.eval(src);
     } catch (e) { R.diagErr = String(e && e.message || e); }
     R.done = true; log('DONE'); await send('report');
