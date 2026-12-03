@@ -859,7 +859,19 @@ ${c.tag ? `<tr><td style="padding:6px 0 0;font-size:11.5px;color:#8a8a8a">${h(c.
 
   /* ---------- outputs ---------- */
   function missing(doc) { return fieldsUsed(doc).filter((f) => !val(doc, f)); }
+  /* Letters are sized to fit one page by measuring them, so the Poppins font must be ready first.
+     iPhone and iPad load each weight only when it's first needed and measure with a narrower stand-in until then,
+     which made letters come out a size too big and run onto a second page. */
+  const FONT_W = ["400", "500", "700"];
+  function fontsLoaded() { try { return !document.fonts || FONT_W.every((w) => document.fonts.check(w + " 14px Poppins")); } catch (e) { return true; } }
+  function loadFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const all = Promise.all(FONT_W.map((w) => document.fonts.load(w + " 14px Poppins").catch(() => {})));
+    return Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
+  }
+  loadFonts().then(() => { try { refit(); } catch (e) {} });
   function printDoc(doc) {
+    if (!fontsLoaded()) { loadFonts().then(() => printDoc(doc)); return; }
     const miss = missing(doc);
     if (miss.length) toast("Empty details print as blank lines to fill in by hand");
     doPrint(`<div class="lt-print">${paperHTML(doc, "out")}</div>`, doc.name);

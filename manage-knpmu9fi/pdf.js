@@ -14,7 +14,7 @@
   var PR = 2.5;                    /* 240 dpi */
   var A4W = 595.28, A4H = 841.89;  /* points */
   var PAGE_W = 794;                /* 210 mm in CSS px: the width the laptop prints at */
-  var last = null;
+  var last = null, thumb = "";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fileName(name) {
@@ -43,7 +43,8 @@
       css += (await r.text()) + "\n";
     }
     var patDoc = await asDataUrl(PAT_DOC), patLetter = await asDataUrl(PAT_LETTER);
-    css += "body{margin:0!important;height:auto!important;background:#fff!important}" +
+    css += "html,body,#print{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}" +
+      "body{margin:0!important;height:auto!important;background:#fff!important}" +
       "#print{display:block!important;width:" + PAGE_W + "px}" +
       /* the faded corner patterns as exact pictures of themselves: every device draws these the same */
       ".doc .pat{background:url(" + patDoc + ") 0 0/100% 100% no-repeat!important;-webkit-mask:none!important;mask:none!important;opacity:1!important}" +
@@ -70,7 +71,9 @@
           if (done) return; done = true; clearTimeout(t); resolve(f);
         });
       };
-      f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + "</style></head><body>" +
+      /* format-detection: iPhone would otherwise turn phone and account numbers into underlined links */
+      f.srcdoc = '<!DOCTYPE html><html style="-webkit-text-size-adjust:100%;text-size-adjust:100%"><head><meta charset="utf-8">' +
+        '<meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><style>' + css + "</style></head><body>" +
         '<div id="print">' + printHtml + "</div></body></html>";
       document.body.appendChild(f);
     });
@@ -86,22 +89,48 @@
     });
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  async function drawOne(css, printX, top, w, h) {
+  var diag = [];   /* what happened on each try, shown if the PDF can't be made */
+  async function drawOne(css, printX, top, w, h, page) {
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '">' +
       '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' +
-      '<body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + w + 'px"><style><![CDATA[' + css + "]]></style>" +
+      '<body xmlns="http://www.w3.org/1999/xhtml" style="margin:0;width:' + w + 'px;-webkit-text-size-adjust:100%;text-size-adjust:100%"><style><![CDATA[' + css + "]]></style>" +
       '<div style="transform:translateY(' + (-top) + 'px)">' + printX + "</div></body></foreignObject></svg>";
     var img = await loadSvg(svg);
+    /* keep the picture attached to the page while drawing: iPhone Safari can skip laying out a detached one */
+    img.setAttribute("aria-hidden", "true");
+    img.style.cssText = "position:fixed;left:0;top:0;width:" + w + "px;height:" + h + "px;opacity:0.01;pointer-events:none;z-index:-1";
+    document.body.appendChild(img);
     try { if (img.decode) await img.decode(); } catch (e) {}
     var c = document.createElement("canvas");
     c.width = Math.round(w * PR); c.height = Math.round(h * PR);
     var x = c.getContext("2d");
-    /* Safari can leave out fonts and pictures the first time it draws a picture like this: draw, wait, draw again */
-    x.drawImage(img, 0, 0, c.width, c.height);
-    await wait(150);
-    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-    x.drawImage(img, 0, 0, c.width, c.height);
+    if (!x) { img.remove(); throw new Error("This device ran out of memory for the PDF."); }
+    /* Safari can leave out fonts and pictures (like the faded corner pattern) the first times it draws a picture
+       like this. Draw again with growing pauses until the page shows and two draws in a row come out the same. */
+    var waits = [0, 120, 250, 500, 900, 1500, 2500], prev = -1, ok = false, best = -1;
+    for (var i = 0; i < waits.length; i++) {
+      if (waits[i]) await wait(waits[i]);
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      var sc = ink(c);
+      if (sc > best) best = sc;
+      if (sc > 0 && prev > 0 && Math.abs(sc - prev) <= prev * 0.0005 && i >= 2) { ok = true; break; }
+      prev = sc;
+    }
+    if (!ok && best > 0 && !looksBlank(c)) ok = true;   /* drawn, just still settling: keep the last draw */
+    diag.push("p" + page + (ok ? ":ok@" + i : ":blank x" + waits.length));
+    img.remove();
     return c;
+  }
+  /* how much is drawn on the page: grows as fonts and pictures arrive */
+  function ink(c) {
+    var s = document.createElement("canvas"); s.width = 200; s.height = Math.round(200 * c.height / c.width);
+    var x = s.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, s.width, s.height);
+    x.drawImage(c, 0, 0, s.width, s.height);
+    var px = x.getImageData(0, 0, s.width, s.height).data, t = 0;
+    for (var i = 0; i < px.length; i += 4) t += 765 - px[i] - px[i + 1] - px[i + 2];
+    s.width = 0;
+    return t;
   }
 
   function looksBlank(c) {
@@ -158,15 +187,36 @@
     await embedPictures(d);
     var pages = Array.prototype.slice.call(d.querySelectorAll("#print .doc, #print .lt-print .lt-page"));
     if (!pages.length) pages = [pr];
+    /* links iPhone may have added around phone or account numbers */
+    Array.prototype.slice.call(d.querySelectorAll("#print a[x-apple-data-detectors]")).forEach(function (a) {
+      while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a);
+      a.parentNode.removeChild(a);
+    });
+    /* a letter always fits one A4 page: if it runs over here, use the next tighter size, as the editor does */
+    Array.prototype.slice.call(d.querySelectorAll("#print .lt-print .lt-page")).forEach(function (p) {
+      var lv = p.classList.contains("fit2") ? 2 : p.classList.contains("fit1") ? 1 : 0;
+      while (lv < 2 && p.getBoundingClientRect().height > 1123.5) {
+        lv++; p.classList.remove("fit1", "fit2"); p.classList.add("fit" + lv); diag.push("fit" + lv);
+      }
+    });
     var base = pr.getBoundingClientRect().top;
-    var printX = new XMLSerializer().serializeToString(pr);
+    var firstTop = pages[0] === pr ? 0 : pages[0].getBoundingClientRect().top - base;
     var out = [];
     for (var i = 0; i < pages.length; i++) {
       var r = pages[i].getBoundingClientRect();
-      var top = r.top - base, w = PAGE_W, h = Math.max(1, Math.ceil(r.height));
-      var c = await drawOne(css, printX, top, w, h);
-      if (looksBlank(c)) { c.width = 0; await wait(300); c = await drawOne(css, printX, top, w, h); }
+      var w = PAGE_W, h = Math.max(1, Math.ceil(r.height)), printX, top;
+      if (pages[i] === pr) { printX = new XMLSerializer().serializeToString(pr); top = 0; }
+      else {
+        /* only this page goes into the drawing: a fifth of the work for a 5-page agreement, so the iPhone doesn't run short */
+        var idx = i, clone = pr.cloneNode(true);
+        Array.prototype.slice.call(clone.querySelectorAll(".doc, .lt-print .lt-page")).forEach(function (p, k) { if (k !== idx) p.parentNode.removeChild(p); });
+        printX = new XMLSerializer().serializeToString(clone);
+        top = firstTop;
+      }
+      var c = await drawOne(css, printX, top, w, h, i + 1);
+      if (looksBlank(c)) { c.width = 0; await wait(800); c = await drawOne(css, printX, top, w, h, i + 1); }
       if (looksBlank(c)) { c.width = 0; throw new Error("A page came out blank."); }
+      if (i === 0) { var tb = document.createElement("canvas"); tb.width = 150; tb.height = Math.round(150 * c.height / c.width); tb.getContext("2d").drawImage(c, 0, 0, tb.width, tb.height); thumb = tb.toDataURL("image/jpeg", 0.8); tb.width = 0; }
       var parts = split(c);
       for (var k = 0; k < parts.length; k++) {
         out.push({ bytes: await toJpeg(parts[k]), w: parts[k].width, h: parts[k].height });
@@ -218,17 +268,19 @@
   function ready() {
     var L = last, pages = L.pages + (L.pages === 1 ? " page" : " pages");
     var share = canShareFile(L.file);
-    var body = '<p style="margin:0 0 6px"><b>' + esc(L.fileName) + "</b></p>" +
+    var body = (L.thumb ? '<img src="' + L.thumb + '" alt="First page of the PDF" style="float:right;width:96px;margin:0 0 8px 14px;border:1px solid var(--line,#e5e0d4);border-radius:4px">' : "") +
+      '<p style="margin:0 0 6px"><b>' + esc(L.fileName) + "</b></p>" +
       '<p style="margin:0;color:var(--mut,#666)">' + pages + ", A4, exactly as it prints from the laptop." +
       (share ? " Share sends it to WhatsApp, Print, Mail or Files." : "") + "</p>";
     var foot = '<button class="btn" onclick="closeM()">Close</button>' +
-      '<a class="btn" href="' + L.url + '" download="' + esc(L.fileName) + '" target="_blank" rel="noopener">Save PDF</a>' +
+      '<a class="btn" style="text-decoration:none" href="' + L.url + '" download="' + esc(L.fileName) + '" target="_blank" rel="noopener">Save PDF</a>' +
       (share ? '<button class="btn y" onclick="OutramPDF.share()">Share</button>' : '<button class="btn y" onclick="OutramPDF.open()">Open PDF</button>');
     window.modal("Your PDF is ready", "invoice", body, foot);
   }
   function failed(msg) {
     window.modal("Couldn't make the PDF", "invoice",
-      '<p style="margin:0">' + esc(msg || "Something went wrong.") + " You can still print it the usual way.</p>",
+      '<p style="margin:0">' + esc(msg || "Something went wrong.") + " You can still print it the usual way.</p>" +
+      '<p style="margin:10px 0 0;font-size:12px;color:var(--mut,#777)">Details for Ariel: ' + esc((navigator.userAgent.match(/(iPhone|iPad|Macintosh)[^)]*\)/) || [""])[0].slice(0, 60) + " · " + diag.join(" ")) + "</p>",
       '<button class="btn" onclick="closeM()">Close</button><button class="btn y" onclick="closeM();OutramPDF.nativePrint()">Print instead</button>');
   }
 
@@ -239,7 +291,7 @@
     var pr = document.getElementById("print");
     var html = pr ? pr.innerHTML : "";
     if (last && last.url) { try { URL.revokeObjectURL(last.url); } catch (e) {} }
-    last = null;
+    last = null; diag = []; thumb = "";
     window.modal("Making your PDF", "invoice", '<p style="margin:0">One moment…</p>', "");
     var f = null;
     try {
@@ -250,7 +302,7 @@
       var fn = fileName(name);
       var file;
       try { file = new File([blob], fn, { type: "application/pdf" }); } catch (e) { file = blob; }
-      last = { name: name, fileName: fn, blob: blob, file: file, url: URL.createObjectURL(blob), pages: imgs.length };
+      last = { name: name, fileName: fn, blob: blob, file: file, url: URL.createObjectURL(blob), pages: imgs.length, thumb: thumb, diag: diag.slice() };
       ready();
     } catch (e) {
       failed(e && e.message);
@@ -278,5 +330,5 @@
     if (!shown) window.print();
   }
 
-  window.OutramPDF = { make: make, share: share, open: open, nativePrint: nativePrint, _build: buildPdf, _frame: function (h) { return allCss().then(function (c) { return makeFrame(c, h); }); }, get last() { return last; } };
+  window.OutramPDF = { make: make, share: share, open: open, nativePrint: nativePrint, _build: buildPdf, _frame: function (h) { return allCss().then(function (c) { return makeFrame(c, h); }); }, get diag() { return diag.slice(); }, get last() { return last; } };
 })();
