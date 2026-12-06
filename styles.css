@@ -1913,3 +1913,34 @@ html.pg-fade main{animation:pg-in .45s cubic-bezier(.2,.7,.2,1) both}
   .hero.photo-hero{background-size:100% auto!important;background-position:center bottom!important;background-repeat:no-repeat;padding-bottom:calc(56.6vw + 30px)!important}
   .hero.photo-hero::before{background:linear-gradient(180deg,#FFC400 0,#FFC400 calc(100% - 56.6vw - 30px),rgba(255,196,0,.55) calc(100% - 56.6vw + 10px),rgba(255,196,0,0) calc(100% - 56.6vw + 90px))!important}
 }
+/* ===== More menu: grouped columns (like a mega menu), dark like the phone menu ===== */
+.dropdown.mega .dd-col{display:contents}
+.dropdown.mega .dd-h,.dropdown.mega .dd-areas,.dropdown.mega .dd-hrs{display:none}
+@media (min-width:901px) and (orientation:landscape), (min-width:1101px){
+  .site-header .nav .dropdown.mega{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(210px,.95fr);align-items:start;gap:0 44px;padding:30px max(32px,calc((100vw - 1152px) / 2)) 32px;max-height:calc(100vh - 96px);overflow-y:auto}
+  .site-header .nav .dropdown.mega .dd-col{display:flex;flex-direction:column;position:relative;z-index:1;min-width:0}
+  .site-header .nav .dropdown.mega .dd-areas{display:flex}
+  .site-header .nav .dropdown.mega .dd-h{display:block;margin:0 0 8px;color:var(--gold);font-size:14px;font-weight:700;line-height:1.3}
+  .site-header .nav .dropdown.mega .dd-col>a{color:#fff;font-size:19px;font-weight:700;padding:12px 0!important;border-left:0;border-bottom:1px solid rgba(255,255,255,.1);justify-content:space-between;white-space:nowrap}
+  .site-header .nav .dropdown.mega .dd-col>a:last-child{border-bottom:0}
+  .site-header .nav .dropdown.mega .dd-col>a::after{display:block}
+  .site-header .nav .dropdown.mega .dd-col>a:hover,.site-header .nav .dropdown.mega .dd-col>a:focus-visible,.site-header .nav .dropdown.mega .dd-col>a[aria-current="page"]{color:var(--gold)}
+  .site-header .nav .dropdown.mega .dd-par{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .site-header .nav .dropdown.mega .dd-par a{color:#cfcfcf;font-size:15.5px;font-weight:500;padding:7px 0!important;border:0;justify-content:flex-start;white-space:nowrap}
+  .site-header .nav .dropdown.mega .dd-par a::after{display:none}
+  .site-header .nav .dropdown.mega .dd-par a:hover,.site-header .nav .dropdown.mega .dd-par a:focus-visible{color:#fff}
+  .site-header .nav .dropdown.mega .dd-par a[aria-current="page"]{color:var(--gold);font-weight:700}
+  .site-header .nav .dropdown.mega .dd-col>a.dd-all{color:var(--gold);font-size:15.5px;font-weight:700;justify-content:flex-start;gap:8px;padding-top:12px!important}
+  .site-header .nav .dropdown.mega .dd-all::after{opacity:1;transform:none}
+  .site-header .nav .dropdown.mega .dd-acts{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;position:relative;z-index:2;min-width:0}
+  .site-header .nav .dropdown.mega .dd-acts .dd-h{margin-bottom:2px}
+  .site-header .nav .dropdown.mega .dd-acts .m-act{min-height:50px;padding:0 16px!important;justify-content:flex-start;gap:12px;font-size:16px;border-radius:12px}
+  .site-header .nav .dropdown.mega .dd-acts .m-act span{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap}
+  .site-header .nav .dropdown.mega .dd-acts .m-act .ic{width:22px;height:22px}
+  .site-header .nav .dropdown.mega .dd-hrs{display:block;color:#9a9a9a;font-size:13.5px;line-height:1.4;margin-top:4px}
+}
+@media (min-width:901px) and (max-width:1240px) and (orientation:landscape), (min-width:1101px) and (max-width:1240px){
+  .site-header .nav .dropdown.mega{gap:0 28px;padding-left:32px;padding-right:32px}
+  .site-header .nav .dropdown.mega .dd-col>a{font-size:17px}
+  .site-header .nav .dropdown.mega .dd-par a{font-size:14.5px}
+}
