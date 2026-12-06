@@ -2012,3 +2012,9 @@ html.pg-fade main{animation:pg-in .45s cubic-bezier(.2,.7,.2,1) both}
   .site-header .nav .dropdown.mega .dd-price i{margin:0 2px}
   .site-header .nav .dropdown.mega .dd-hrs,.site-header .nav .dropdown.mega .dd-open b{font-size:12.5px}
 }
+/* home boxes: keep each down arrow above the divider line of the next box */
+.box-arrow{z-index:2}
+/* phone menu: a solid bar behind the logo so the links never slide under it */
+@media (max-width:900px), (orientation:portrait) and (max-width:1100px){
+  html.menu-open .site-header::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 16px);z-index:3;pointer-events:none;background:linear-gradient(180deg,#121212 0,#121212 calc(100% - 16px),rgba(18,18,18,0) 100%)}
+}
