@@ -60,6 +60,19 @@
     var h = $(".site-header"); if (h) h.classList.toggle("menu-on", open);
   }
 
+  /* ---------- open / closed status (Barbados time, Mon-Sat 9-5) ---------- */
+  (function () {
+    var els = doc.querySelectorAll("[data-open-status]");
+    if (!els.length) return;
+    function update() {
+      var now = new Date(Date.now() - 4 * 3600 * 1000), d = now.getUTCDay(), m = now.getUTCHours() * 60 + now.getUTCMinutes();
+      var open = d >= 1 && d <= 6 && m >= 540 && m < 1020;
+      var txt = open ? "Open now \u00b7 until 5 pm" : (d === 6 && m >= 1020) || d === 0 ? "Closed \u00b7 opens Monday 9 am" : m < 540 ? "Closed \u00b7 opens today 9 am" : "Closed \u00b7 opens tomorrow 9 am";
+      for (var i = 0; i < els.length; i++) { els[i].classList.toggle("is-open", open); var b = els[i].querySelector("b"); if (b) b.textContent = txt; }
+    }
+    update(); setInterval(update, 60000);
+  })();
+
   /* ---------- More dropdown ---------- */
   var moreBtn = $(".more-btn");
   var moreMenu = moreBtn ? doc.getElementById(moreBtn.getAttribute("aria-controls")) : null;

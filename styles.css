@@ -1955,3 +1955,60 @@ html.pg-fade main{animation:pg-in .45s cubic-bezier(.2,.7,.2,1) both}
   .site-header .nav .dropdown.mega{gap:0 22px}
   .site-header .nav .dropdown.mega .dd-col>a{font-size:16px}
 }
+/* More menu: prices, live open status and the opening animation */
+@media (min-width:901px) and (orientation:landscape), (min-width:1101px){
+  .site-header .nav .dropdown.mega .dd-price{display:flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px;margin:0 0 4px}
+  .site-header .nav .dropdown.mega .dd-price b{color:#fff;font-size:17px;font-weight:800}
+  .site-header .nav .dropdown.mega .dd-price i{width:4px;height:4px;border-radius:50%;background:var(--gold);margin:0 4px}
+  .site-header .nav .dropdown.mega .dd-hrs{display:flex;flex-direction:column;gap:3px}
+  .site-header .nav .dropdown.mega .dd-open{display:flex;align-items:center;gap:8px}
+  .site-header .nav .dropdown.mega .dd-open b{color:#cfcfcf;font-weight:600}
+  .site-header .nav .dropdown.mega .dd-open i{position:relative;width:8px;height:8px;border-radius:50%;background:#6b6b6b;flex:0 0 8px}
+  .site-header .nav .dropdown.mega .dd-open.is-open b{color:#fff}
+  .site-header .nav .dropdown.mega .dd-open.is-open i{background:var(--gold)}
+  .site-header .nav .dropdown.mega .dd-open.is-open i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold);animation:mm-ping 1.8s ease-out infinite}
+  /* opening: the panel unrolls from the header, then each column rises in turn */
+  .site-header .nav .dropdown.mega.open{animation:mm-unroll .5s cubic-bezier(.2,.8,.2,1) both;transition:none}
+  .site-header .nav .dropdown.mega .dd-acts{gap:8px}
+  .site-header .nav .dropdown.mega .dd-acts .m-act{min-height:44px}
+  .site-header .nav .dropdown.mega .dd-price{margin:0}
+  .site-header .nav .dropdown.mega.open .dd-col,.site-header .nav .dropdown.mega.open .dd-acts{animation:mm-rise .55s cubic-bezier(.2,.8,.2,1) both}
+  .site-header .nav .dropdown.mega.open .dd-col:nth-child(1){animation-delay:.08s}
+  .site-header .nav .dropdown.mega.open .dd-col:nth-child(2){animation-delay:.14s}
+  .site-header .nav .dropdown.mega.open .dd-col:nth-child(3){animation-delay:.2s}
+  .site-header .nav .dropdown.mega.open .dd-acts{animation-delay:.26s}
+  .site-header .nav .dropdown.mega a{opacity:1;transform:none}
+  .site-header .nav .dropdown.mega.open .dd-col>a{animation:mm-slide .45s cubic-bezier(.2,.8,.2,1) both}
+  .site-header .nav .dropdown.mega.open .dd-col:nth-child(1)>a:nth-of-type(1){animation-delay:.14s}.site-header .nav .dropdown.mega.open .dd-col:nth-child(1)>a:nth-of-type(2){animation-delay:.19s}.site-header .nav .dropdown.mega.open .dd-col:nth-child(1)>a:nth-of-type(3){animation-delay:.24s}
+  .site-header .nav .dropdown.mega.open .dd-col:nth-child(2)>a:nth-of-type(1){animation-delay:.2s}.site-header .nav .dropdown.mega.open .dd-col:nth-child(2)>a:nth-of-type(2){animation-delay:.25s}.site-header .nav .dropdown.mega.open .dd-col:nth-child(2)>a:nth-of-type(3){animation-delay:.3s}.site-header .nav .dropdown.mega.open .dd-col:nth-child(2)>a:nth-of-type(4){animation-delay:.35s}
+  .site-header .nav .dropdown.mega.open .dd-par a{animation:mm-pop .4s cubic-bezier(.34,1.45,.5,1) both}
+  .site-header .nav .dropdown.mega.open .dd-par a:nth-child(1){animation-delay:.26s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(2){animation-delay:.29s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(3){animation-delay:.32s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(4){animation-delay:.35s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(5){animation-delay:.38s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(6){animation-delay:.41s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(7){animation-delay:.44s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(8){animation-delay:.47s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(9){animation-delay:.5s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(10){animation-delay:.53s}.site-header .nav .dropdown.mega.open .dd-par a:nth-child(11){animation-delay:.56s}
+  .site-header .nav .dropdown.mega.open::after{animation:mm-sweep .7s cubic-bezier(.2,.8,.2,1) .15s both}
+  .site-header .nav .dropdown.mega.open .dd-acts .m-book{animation:mm-shine 1.1s ease .6s both}
+  /* hover: a gold line grows under the link and the arrow slides in */
+  .site-header .nav .dropdown.mega .dd-col>a:not(.dd-all){background-image:linear-gradient(var(--gold),var(--gold))!important;background-repeat:no-repeat!important;background-size:0 2px!important;background-position:0 100%!important;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
+  .site-header .nav .dropdown.mega .dd-col>a:not(.dd-all):hover,.site-header .nav .dropdown.mega .dd-col>a:not(.dd-all):focus-visible{background-size:100% 2px!important}
+  .site-header .nav .dropdown.mega .dd-par a{transition:color .2s,transform .2s}
+  .site-header .nav .dropdown.mega .dd-par a:hover{transform:translateX(4px)}
+}
+@keyframes mm-unroll{from{clip-path:inset(0 0 100% 0 round 0 0 20px 20px)}to{clip-path:inset(0 0 0 0 round 0 0 20px 20px)}}
+@keyframes mm-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mm-slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes mm-pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes mm-sweep{from{transform:translateX(140%) skewX(-28deg)}to{transform:skewX(-28deg)}}
+@keyframes mm-shine{0%{box-shadow:0 0 0 0 rgba(255,192,0,.6)}70%{box-shadow:0 0 0 12px rgba(255,192,0,0)}100%{box-shadow:0 0 0 0 rgba(255,192,0,0)}}
+@keyframes mm-ping{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .site-header .nav .dropdown.mega,.site-header .nav .dropdown.mega *,.site-header .nav .dropdown.mega::after{animation:none!important}
+}
+.dropdown.mega .dd-col>a[href="/pothole-repair"]{display:none}
+@media (min-width:901px) and (orientation:landscape), (min-width:1101px){
+  .site-header .nav .dropdown.mega .dd-col>a[href="/pothole-repair"]{display:flex}
+  .site-header .nav .dropdown.mega .dd-price,.site-header .nav .dropdown.mega .dd-open b{white-space:nowrap}
+}
+@media (min-width:901px) and (orientation:landscape) and (max-width:1240px), (min-width:1101px) and (max-width:1240px){
+  .site-header .nav .dropdown.mega .dd-price{font-size:12.5px;gap:5px}
+  .site-header .nav .dropdown.mega .dd-price b{font-size:15.5px}
+  .site-header .nav .dropdown.mega .dd-price i{margin:0 2px}
+  .site-header .nav .dropdown.mega .dd-hrs,.site-header .nav .dropdown.mega .dd-open b{font-size:12.5px}
+}
