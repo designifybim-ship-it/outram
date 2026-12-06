@@ -102,7 +102,7 @@
   var GROUPS = [
     ["", ["home", "calendar"]],
     ["Rentals", ["bookings", "agreements", "mixers", "customers"]],
-    ["Money", ["docs", "payments", "expenses", "cash"]],
+    ["Money", ["docs", "payments", "expenses", "report", "cash"]],
     ["Messages", ["letters", "content"]],
     ["Website", ["visits"]],
     ["", ["settings"]]

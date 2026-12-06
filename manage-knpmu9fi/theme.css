@@ -392,3 +392,43 @@ button,.btn,input[type=submit],input[type=button]{-webkit-appearance:none;appear
 
 /* Printing: nothing from the dashboard screen goes on the paper. */
 @media print{.tabbar,.updbar,#tabbar,#updBar,.side,.side-back,.nav-tog{display:none!important}}
+/* ---- expenses: fleet costs and running costs ---- */
+.xf-cats .xf-g{grid-column:1 / -1;font-size:12.5px;font-weight:700;color:var(--mut);margin:4px 0 -2px}
+.xf-cats .xf-g:first-child{margin-top:0}
+.xf-cats button small{display:block;font-size:11.5px;font-weight:500;color:var(--mut);margin-top:2px;line-height:1.3}
+.xp-grp{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.xp-grp b{color:var(--k);font-weight:700}
+/* ---- monthly report ---- */
+.rp{display:flex;flex-direction:column}
+.rp-h{font-size:13px;font-weight:700;color:var(--mut);margin:14px 0 2px}
+.rp-h:first-child{margin-top:0}
+.rp-r{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14.5px}
+.rp-r>span{min-width:0}
+.rp-r small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.rp-r b{white-space:nowrap;font-weight:600}
+.rp-r.st{border-bottom:0;font-weight:700}
+.rp-r.st b{font-weight:800}
+.rp-r.t{margin-top:10px;padding:12px 14px;border:0;border-radius:var(--rb);background:var(--y-soft);font-weight:800;font-size:15.5px}
+.rp-r.t b{font-weight:800}
+.rp-none{margin:6px 0;color:var(--mut);font-size:14px}
+.rp-g{margin-bottom:16px;align-items:start}
+.rp-j{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.rp-j>div{background:var(--bg);border-radius:var(--rb);padding:12px 14px}
+.rp-j b{display:block;font-size:22px;font-weight:800;line-height:1.15}
+.rp-j span{font-size:13px;color:var(--mut)}
+.rp-mxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rp-mx{border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px 6px}
+.rp-mx.best{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
+.rp-mh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:4px}
+.rp-mh b{font-size:16px}
+.rp-mh span{font-size:12.5px;color:var(--mut)}
+.rp-mh i{font-style:normal;font-size:12px;font-weight:700;background:var(--y);color:var(--k);border-radius:999px;padding:2px 9px}
+.rp-mx .rp-r{font-size:14px;padding:7px 0}
+.rp-notes{margin-top:14px;font-size:13.5px;color:var(--ink2)}
+.rp-notes p{margin:4px 0}
+.rp-foot{font-size:12.5px;color:var(--mut);margin:12px 2px 0}
+@media (max-width:700px){.rp-j{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- customer history totals ---- */
+.cst .card.kpi{padding:14px}
+.cst .card.kpi .v{font-size:20px}
+@media (max-width:700px){.grid.g4.cst{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
