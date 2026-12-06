@@ -585,7 +585,9 @@ ${c.tag ? `<tr><td style="padding:6px 0 0;font-size:11.5px;color:#8a8a8a">${h(c.
     box.innerHTML = `<div class="lt-sc" data-w="${mob ? 375 : 680}">${paperHTML(tplDoc(t), "thumb", { pre: true, mobile: mob })}</div>`;
     LT.fitPv();
   };
-  LT.fitPv = () => { const box = $("#ltPv"); if (!box) return; const sc = box.querySelector(".lt-sc"), w = +sc.dataset.w; const s = Math.min(1, (box.clientWidth - 24) / w); sc.style.width = w + "px"; sc.style.transform = `scale(${s})`; sc.style.marginBottom = (sc.scrollHeight * (s - 1)) + "px"; box.style.height = ""; box.style.padding = "12px 0"; };
+  /* scale the page from its top-left corner and centre it by hand: a page wider than the box can't be centred with auto margins (on a phone it slid off to the right) */
+  LT.fitPv = () => { const box = $("#ltPv"); if (!box) return; const sc = box.querySelector(".lt-sc"); if (!sc) return; const w = +sc.dataset.w || 794, bw = box.clientWidth; if (!bw) return; const s = Math.min(1, (bw - 24) / w); sc.style.width = w + "px"; sc.style.transformOrigin = "0 0"; sc.style.transform = `scale(${s})`; sc.style.marginLeft = Math.max(0, (bw - w * s) / 2) + "px"; sc.style.marginRight = "0"; sc.style.marginBottom = (sc.scrollHeight * (s - 1)) + "px"; box.style.height = ""; box.style.padding = "12px 0"; };
+  window.addEventListener("resize", () => { if (document.getElementById("ltPv")) LT.fitPv(); });
 
   /* ---------- saved list actions ---------- */
   const saved = (id) => (DB.letters || []).find((x) => x.id === id);
