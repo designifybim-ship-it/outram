@@ -53,7 +53,7 @@
     nav.addEventListener("click", function (e) {
       if (e.target.closest("a") && nav.classList.contains("open")) { burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Open menu"); nav.classList.remove("open"); setMenu(false); }
     });
-    window.matchMedia("(min-width:901px)").addEventListener("change", function (m) { if (m.matches && nav.classList.contains("open")) { burger.setAttribute("aria-expanded", "false"); nav.classList.remove("open"); setMenu(false); } });
+    window.matchMedia("(min-width:901px) and (orientation:landscape), (min-width:1101px)").addEventListener("change", function (m) { if (m.matches && nav.classList.contains("open")) { burger.setAttribute("aria-expanded", "false"); nav.classList.remove("open"); setMenu(false); } });
   }
   function setMenu(open) {
     doc.documentElement.classList.toggle("menu-open", open);
@@ -66,7 +66,7 @@
   function placeMore() {
     var hd = $(".site-header");
     if (!hd || !moreMenu) return;
-    moreMenu.style.top = window.matchMedia("(min-width:901px)").matches ? Math.max(0, hd.getBoundingClientRect().bottom) + "px" : "";
+    moreMenu.style.top = window.matchMedia("(min-width:901px) and (orientation:landscape), (min-width:1101px)").matches ? Math.max(0, hd.getBoundingClientRect().bottom) + "px" : "";
   }
   window.addEventListener("scroll", function () { if (moreMenu && moreMenu.classList.contains("open")) placeMore(); }, { passive: true });
   window.addEventListener("resize", placeMore);
@@ -652,7 +652,7 @@
   if (!nav) return;
   var ul = nav.querySelector("ul");
   if (!ul) return;
-  var mq = window.matchMedia("(min-width:901px)");
+  var mq = window.matchMedia("(min-width:901px) and (orientation:landscape), (min-width:1101px)");
   var pill = document.createElement("span");
   pill.className = "nav-pill";
   pill.setAttribute("aria-hidden", "true");
