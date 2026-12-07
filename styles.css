@@ -2018,3 +2018,8 @@ html.pg-fade main{animation:pg-in .45s cubic-bezier(.2,.7,.2,1) both}
 @media (max-width:900px), (orientation:portrait) and (max-width:1100px){
   html.menu-open .site-header::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 16px);z-index:3;pointer-events:none;background:linear-gradient(180deg,#121212 0,#121212 calc(100% - 16px),rgba(18,18,18,0) 100%)}
 }
+/* lists: every line solid black, the same as the line on top (no faint grey lines in between) */
+.iconlist li,.iconlist.two li,.iconlist.two li:nth-last-child(2):nth-child(even),.pay-row,.review .row,.summary li,.pl-row{border-bottom:2px solid var(--black)}
+@media (max-width:900px), (orientation:portrait) and (max-width:1100px){
+  .iconlist.two li:nth-last-child(2):nth-child(odd),.iconlist.two li:nth-last-child(2){border-bottom:2px solid var(--black)}
+}
